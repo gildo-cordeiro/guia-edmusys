@@ -1,0 +1,54 @@
+site_name: Guia Edmusys
+site_description: Trilha de aprendizado para evoluir o Edmusys, passo a passo
+docs_dir: docs
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - scheme: default
+      primary: amber
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Modo escuro
+    - scheme: slate
+      primary: amber
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+    - search.highlight
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+nav:
+  - Início: index.md
+  - Conhecendo o projeto:
+      - Como rodar: como-rodar.md
+      - Arquitetura: arquitetura.md
+      - Fluxos principais: fluxos.md
+      - Modelo de dados: modelo-de-dados.md
+  - Trilha de melhorias:
+      - Visão geral: trilha/index.md
+      - "1. Arrumando o repositório": trilha/01-repositorio.md
+      - "2. Segurança e dados pessoais": trilha/02-seguranca.md
+      - "3. Testes automatizados": trilha/03-testes.md
+      - "4. Modelagem do banco": trilha/04-modelagem.md
+      - "5. Organizando em camadas": trilha/05-camadas.md
+      - "6. Frontend": trilha/06-frontend.md
+  - Referências: referencias.md

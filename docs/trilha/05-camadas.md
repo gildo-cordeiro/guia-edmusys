@@ -1,0 +1,83 @@
+# 5. Organizando em camadas
+
+## Por que importa
+
+Separar responsabilidades deixa cada parte pequena, fácil de testar e fácil de trocar. Quando a regra "não pode ter conflito de horário" mora num service, ela vale para qualquer rota que agende aula, e você testa sem precisar de HTTP.
+
+## Onde está no código
+
+Compare:
+
+- [`auth_controller.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/auth_controller.py): 12 linhas, só chama o service. Este é o modelo.
+- [`aluno_controller.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py): valida, consulta, aplica regra e serializa, tudo junto.
+
+Outros sinais:
+
+- `_normalizar_lista_texto` e `_parse_data` estão copiados em [`aluno_controller.py:33-42`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L33-L42) e [`professor_controller.py:33-42`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/professor_controller.py#L33-L42).
+- A checagem `role != "admin"` se repete em quase todo endpoint.
+- **Código não usado:** [`aluno_service.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/services/aluno_service.py), [`models/administrador.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/models/administrador.py), [`models/agendamento.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/models/agendamento.py) e boa parte de [`repository_adm.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/repositories/repository_adm.py). O `salvar_professor` dali ([linha 46](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/repositories/repository_adm.py#L46)) passa `plano` para um modelo que não tem essa coluna e quebraria se fosse chamado.
+
+## O que fazer
+
+**1. Apague o código morto.** O Git guarda o histórico; código que ninguém chama só confunde.
+
+**2. Use a dependência `exigir_admin`** da [etapa 2](02-seguranca.md) em vez de repetir o `if`.
+
+**3. Um repository e um service por entidade:**
+
+```text
+app/
+├── repositories/aluno_repository.py
+├── services/aluno_service.py
+└── controller/aluno_controller.py
+```
+
+```python
+# services/aluno_service.py
+class EmailJaCadastrado(Exception): ...
+
+class AlunoService:
+    def __init__(self, repo: AlunoRepository):
+        self.repo = repo
+
+    def cadastrar(self, dados: AlunoCreate) -> AlunoModel:
+        if self.repo.buscar_por_email(dados.email):
+            raise EmailJaCadastrado()
+        return self.repo.salvar(dados)
+```
+
+```python
+# controller/aluno_controller.py
+@router.post("", response_model=AlunoResponse, status_code=201)
+def cadastrar_aluno(
+    dados: AlunoCreate,
+    service: AlunoService = Depends(get_aluno_service),
+    _: dict = Depends(exigir_admin),
+):
+    try:
+        return service.cadastrar(dados)
+    except EmailJaCadastrado:
+        raise HTTPException(status_code=400, detail="Já existe um aluno com este e-mail.")
+```
+
+Repare: o service não conhece HTTP (não levanta `HTTPException`), e o controller não conhece SQL.
+
+**4. Um contrato só entre frontend e backend.** Hoje os payloads aceitam dois nomes para o mesmo campo (`alunoId` e `id_aluno`, `dataNascimento` e `data_nascimento`) e as respostas duplicam campos. Escolha um padrão, use `response_model` nas rotas e confira o resultado em `/docs`.
+
+**5. Atualize APIs depreciadas:**
+
+| Hoje | Trocar por |
+|---|---|
+| `@app.on_event("startup")` | [`lifespan`](https://fastapi.tiangolo.com/advanced/events/) |
+| `datetime.utcnow()` | `datetime.now(timezone.utc)` |
+| `class Config: from_attributes = True` | `model_config = ConfigDict(from_attributes=True)` |
+
+**6. Não engula erros.** Em [`main.py:59-60`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L59-L60), se o banco não conecta, a API sobe quebrada e só imprime um aviso. Deixe o erro aparecer e use o módulo `logging` em vez de `print`.
+
+## Checklist
+
+- [ ] Código morto removido
+- [ ] Nenhum controller acessa `db.query` direto
+- [ ] Regras de negócio nos services, com testes
+- [ ] Um nome por campo, `response_model` em todas as rotas
+- [ ] Sem avisos de depreciação ao rodar

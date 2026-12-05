@@ -1,0 +1,45 @@
+# 6. Frontend
+
+## 6.1 XSS nos portais
+
+O painel do admin usa `escapeHtml` antes de colocar nomes no HTML, o que é ótimo. Os portais do aluno e do professor não usam, e montam HTML com dados vindos do banco via `innerHTML`.
+
+Se alguém cadastrar um nome como `<img src=x onerror="alert(1)">`, esse código roda no navegador de quem abrir a página. Isso se chama [XSS](https://developer.mozilla.org/pt-BR/docs/Glossary/Cross-site_scripting), e com o token no `localStorage` um script desses consegue roubar a sessão.
+
+**O que fazer:** escape tudo que vem do banco, ou use `textContent` quando for só texto. Mova `escapeHtml` para um arquivo compartilhado e use nos três painéis.
+
+## 6.2 Fonte única de verdade
+
+Os scripts guardam listas de alunos, professores, horários e pagamentos no `localStorage` como cache. Isso faz o que aparece na tela poder divergir do banco. Depois da [etapa 4](04-modelagem.md), o banco é a única verdade: o `localStorage` deve guardar só o token e preferências como o tema.
+
+## 6.3 Arquivos grandes demais
+
+`script.js` tem cerca de 1.400 linhas. Divida em [módulos ES](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules):
+
+```text
+js/
+├── api.js        # todas as chamadas fetch, com o header de autenticação
+├── utils.js      # escapeHtml, formatação de datas e moeda
+├── admin/
+│   ├── alunos.js
+│   ├── professores.js
+│   └── horarios.js
+└── admin.js      # junta tudo
+```
+
+```html
+<script type="module" src="js/admin.js"></script>
+```
+
+Um `api.js` central também resolve num lugar só o caso de token expirado (resposta 401 → volta para o login).
+
+## 6.4 A proteção de página é só visual
+
+O `auth.js` checa se existe um token no `localStorage`, mas não se ele é válido nem qual é o papel real. Tudo bem, desde que você lembre: quem protege os dados é a API (etapa 2). A guarda no frontend serve só para a experiência do usuário.
+
+## Checklist
+
+- [ ] Todo dado do banco escapado antes de ir para `innerHTML`
+- [ ] `localStorage` só com token e preferências
+- [ ] Chamadas à API centralizadas em `api.js`
+- [ ] `script.js` dividido em módulos
