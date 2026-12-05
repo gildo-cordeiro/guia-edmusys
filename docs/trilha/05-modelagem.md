@@ -5,6 +5,23 @@
 
     <span class="ed-badge">Esforço: Grande</span> <span class="ed-badge">Antes: Etapas 1 e 4</span>
 
+## :material-youtube: Assista
+
+Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as abas para trocar de vídeo.
+
+=== "MySQL #14: Modelo relacional"
+
+    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/8fxKJWJcRTw" title="MySQL #14: Modelo relacional" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
+    Entidades, relacionamentos e cardinalidade, com o diagrama entidade-relacionamento. [Abrir no YouTube](https://www.youtube.com/watch?v=8fxKJWJcRTw){ target=_blank }
+
+=== "MySQL #15: Chaves estrangeiras e JOIN"
+
+    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/paZNDJAPT4E" title="MySQL #15: Chaves estrangeiras e JOIN" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
+    Como ligar tabelas com chave estrangeira, o que vamos usar no lugar das listas dentro de texto. [Abrir no YouTube](https://www.youtube.com/watch?v=paZNDJAPT4E){ target=_blank }
+
+
 ## Por que importa
 
 Esta etapa traduz para o banco as decisões da [etapa 1](01-requisitos.md). Se a mensalidade, o plano e o vínculo professor-aluno ainda não estão resolvidos no documento, resolva lá primeiro.
