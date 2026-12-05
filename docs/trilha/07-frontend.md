@@ -5,7 +5,11 @@
 
     <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 3</span>
 
-## 6.1 XSS nos portais
+## Por que importa
+
+O frontend é o que o usuário vê, mas não é onde a segurança mora. Aqui o objetivo é que a interface seja **segura** (não executa código de terceiros), **fiel** (mostra o que está no banco) e **fácil de manter** (arquivos pequenos, cada um com um papel).
+
+## 7.1 XSS nos portais
 
 O painel do admin usa `escapeHtml` antes de colocar nomes no HTML, o que é ótimo. Os portais do aluno e do professor não usam, e montam HTML com dados vindos do banco via `innerHTML`.
 
@@ -13,11 +17,47 @@ Se alguém cadastrar um nome como `<img src=x onerror="alert(1)">`, esse código
 
 **O que fazer:** escape tudo que vem do banco, ou use `textContent` quando for só texto. Mova `escapeHtml` para um arquivo compartilhado e use nos três painéis.
 
-## 6.2 Fonte única de verdade
+=== ":material-close-circle: Antes"
+
+    ```javascript
+    card.innerHTML = `<div class="person-name">${aluno.nome}</div>`;
+    // se aluno.nome for <img src=x onerror="...">, o script roda
+    ```
+
+=== ":material-check-circle: Depois (escapando)"
+
+    ```javascript
+    import { escapeHtml } from './utils.js';
+
+    card.innerHTML = `<div class="person-name">${escapeHtml(aluno.nome)}</div>`;
+    ```
+
+=== ":material-check-circle: Depois (só texto)"
+
+    ```javascript
+    const nome = document.createElement('div');
+    nome.className = 'person-name';
+    nome.textContent = aluno.nome;  // nunca vira HTML
+    card.append(nome);
+    ```
+
+```javascript
+// js/utils.js
+export function escapeHtml(texto) {
+  return String(texto ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+```
+
+## 7.2 Fonte única de verdade
 
 Os scripts guardam listas de alunos, professores, horários e pagamentos no `localStorage` como cache. Isso faz o que aparece na tela poder divergir do banco. Depois da [etapa 5](05-modelagem.md), o banco é a única verdade: o `localStorage` deve guardar só o token e preferências como o tema.
 
-## 6.3 Arquivos grandes demais
+## 7.3 Arquivos grandes demais
 
 `script.js` tem cerca de 1.400 linhas. Divida em [módulos ES](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules):
 
@@ -38,7 +78,7 @@ js/
 
 Um `api.js` central também resolve num lugar só o caso de token expirado (resposta 401 → volta para o login).
 
-## 6.4 A proteção de página é só visual
+## 7.4 A proteção de página é só visual
 
 O `auth.js` checa se existe um token no `localStorage`, mas não se ele é válido nem qual é o papel real. Tudo bem, desde que você lembre: quem protege os dados é a API (etapa 3). A guarda no frontend serve só para a experiência do usuário.
 

@@ -7,7 +7,14 @@
 
 ## Por que importa
 
-Hoje, para saber se algo quebrou, você precisa abrir o navegador e clicar. Com testes, um comando confere tudo em segundos, e você ganha coragem para refatorar nas etapas 5 e 5.
+```mermaid
+flowchart LR
+    V["🔴 Vermelho<br/>escreva um teste que falha"] --> G["🟢 Verde<br/>faça o mínimo para passar"]
+    G --> R["🔵 Refatore<br/>melhore o código com o teste protegendo"]
+    R --> V
+```
+
+Hoje, para saber se algo quebrou, você precisa abrir o navegador e clicar. Com testes, um comando confere tudo em segundos, e você ganha coragem para refatorar nas etapas 5 e 6.
 
 Um bom primeiro objetivo: **provar com testes que as correções da etapa 3 funcionam**.
 
@@ -82,7 +89,33 @@ def test_segundo_admin_sem_token_e_bloqueado(client):
 
 O primeiro teste vai **falhar** com o código atual. Isso é bom: ele prova o problema da etapa 3. Quando você corrigir, ele passa.
 
-**4. Rode:** `pytest -v` dentro de `EdMusys/`.
+**4. Rode** dentro de `EdMusys/`:
+
+=== "Linux / macOS"
+
+    ```bash
+    source .venv/bin/activate
+    pytest -v
+    ```
+
+=== "Windows"
+
+    ```powershell
+    .venv\Scripts\activate
+    pytest -v
+    ```
+
+Antes da correção da etapa 3, a saída fica assim:
+
+```text
+tests/test_seguranca.py::test_listar_alunos_sem_token_e_negado FAILED
+tests/test_seguranca.py::test_primeiro_admin_pode_se_cadastrar PASSED
+tests/test_seguranca.py::test_segundo_admin_sem_token_e_bloqueado PASSED
+
+E   assert 200 == 401
+```
+
+Esse `FAILED` é o teste fazendo o trabalho dele: mostrando, com prova, que a listagem está aberta.
 
 ## Ideias de próximos testes
 
