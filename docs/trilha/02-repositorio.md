@@ -313,6 +313,9 @@ Sistema de gestão para escolas de música (FastAPI + MySQL).
 !!! tip "Dica"
     Antes de commitar, rode `git diff --staged` e leia o que vai entrar. Se precisar de "e" para descrever o commit ("adiciona X **e** corrige Y"), provavelmente são dois commits.
 
+!!! tip "Antes da etapa 3"
+    Leia [Frameworks](../fundamentos/frameworks.md). Você vai entender como o FastAPI, o Pydantic e o SQLAlchemy funcionam, e isso facilita muito as próximas etapas.
+
 ## Teste seus conhecimentos
 
 Clique na alternativa que você acha correta. A explicação aparece logo depois.

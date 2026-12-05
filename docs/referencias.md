@@ -82,4 +82,8 @@
 
     Formas normais, base da etapa 5.
 
+-   :material-puzzle-outline:{ .lg .middle } **[Bibliotecas e frameworks](https://web.dev/articles/js-libraries-vs-frameworks?hl=pt-br)**
+
+    A diferença entre os dois, em português. Base da página Frameworks.
+
 </div>

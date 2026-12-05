@@ -94,3 +94,6 @@ flowchart LR
 
 !!! info "Etapa 1 é nos documentos"
     Na etapa 1 o trabalho é no Documento de Requisitos e na Especificação, não no código. Revise com o professor orientador antes de seguir.
+
+!!! tip "Antes de mexer no código: Frameworks"
+    A partir da etapa 3 você vai trabalhar dentro do FastAPI, do Pydantic e do SQLAlchemy. Leia a página [Frameworks](../fundamentos/frameworks.md) entre as etapas 2 e 3.
