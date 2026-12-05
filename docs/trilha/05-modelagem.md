@@ -150,7 +150,34 @@ alembic revision --autogenerate -m "cria tabela pagamento"
 alembic upgrade head
 ```
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Como representar &quot;toda segunda às 18h&quot; no banco?</p>
+<div class="ed-quiz__opcoes"><button type="button">Uma coluna DATE com uma segunda-feira qualquer.</button><button type="button">dia_semana (0 a 6) + horario.</button><button type="button">Um texto &quot;Segunda, 18:00&quot;.</button><button type="button">Um timestamp com a data de hoje.</button></div>
+<p class="ed-quiz__explicacao">💡 Aula recorrente não é uma data. Modele o que o domínio é.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Por que proteger o choque de horário também com UNIQUE no banco, e não só no service?</p>
+<div class="ed-quiz__opcoes"><button type="button">Porque o service é lento.</button><button type="button">Porque dois pedidos simultâneos ou um insert direto passariam pela checagem do service.</button><button type="button">Porque o MySQL exige.</button><button type="button">Não precisa, o service basta.</button></div>
+<p class="ed-quiz__explicacao">💡 O service dá a mensagem amigável; a constraint garante a regra em qualquer situação.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="0">
+<p class="ed-quiz__pergunta">dias_disponiveis = &quot;Segunda, Quinta&quot; fere qual princípio?</p>
+<div class="ed-quiz__opcoes"><button type="button">Primeira forma normal (valores atômicos).</button><button type="button">Encapsulamento.</button><button type="button">Princípio DRY.</button><button type="button">Nenhum, está correto.</button></div>
+<p class="ed-quiz__explicacao">💡 Uma coluna deve guardar um valor só. Lista vira tabela própria.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Diagrama do novo modelo discutido e aprovado antes de codar
 - [ ] Alembic configurado e `create_all` removido do startup

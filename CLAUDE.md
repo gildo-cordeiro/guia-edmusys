@@ -15,7 +15,19 @@ O guia precisa ser **didático**. Toda etapa da trilha (`docs/trilha/NN-tema.md`
 1. **Por que importa**: o conceito por trás, em linguagem simples.
 2. **Onde está no código** (ou nos documentos): links para arquivo e linha.
 3. **O que fazer**: passos práticos, sempre com **exemplo** (código, antes/depois, Gherkin, diagrama).
-4. **Checklist** final com `- [ ]`.
+4. **Teste seus conhecimentos**: 2 ou 3 quizzes de múltipla escolha (formato abaixo).
+5. **Checklist** final com `- [ ]`. O JavaScript torna os itens clicáveis, salva o progresso no navegador e mostra a barra de progresso.
+
+Formato do quiz (HTML puro; dentro dele use `<code>`, não crases). `data-correta` é o índice da alternativa certa, começando em 0:
+
+```html
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Pergunta?</p>
+<div class="ed-quiz__opcoes"><button type="button">Errada</button><button type="button">Certa</button></div>
+<p class="ed-quiz__explicacao">💡 Por que a certa é a certa.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+```
 
 Também:
 
@@ -45,6 +57,7 @@ docs/trilha/index.md       # visão geral da trilha (tabela de etapas)
 docs/trilha/NN-tema.md     # uma página por etapa, numeradas na ordem
 docs/referencias.md
 docs/stylesheets/extra.css
+docs/javascripts/interativo.js  # checklists com progresso salvo, barras de progresso e quizzes
 .github/workflows/pages.yml  # publica no GitHub Pages a cada push na main
 ```
 

@@ -115,7 +115,34 @@ Para comparar o tamanho do controller:
 
 **6. Não engula erros.** Em [`main.py:59-60`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L59-L60), se o banco não conecta, a API sobe quebrada e só imprime um aviso. Deixe o erro aparecer e use o módulo `logging` em vez de `print`.
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Onde deve ficar a regra &quot;não pode cadastrar dois alunos com o mesmo e-mail&quot;?</p>
+<div class="ed-quiz__opcoes"><button type="button">No controller.</button><button type="button">No service.</button><button type="button">No HTML.</button><button type="button">No CSS.</button></div>
+<p class="ed-quiz__explicacao">💡 Regra de negócio mora no service, que pode ser testado sem HTTP.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">O service deveria levantar HTTPException?</p>
+<div class="ed-quiz__opcoes"><button type="button">Sim, sempre.</button><button type="button">Não: ele levanta exceções do domínio, e o controller traduz para HTTP.</button><button type="button">Só para erro 500.</button><button type="button">Só quando usa SQL.</button></div>
+<p class="ed-quiz__explicacao">💡 Assim o service não depende do FastAPI e pode ser reaproveitado.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Qual a vantagem de uma dependência exigir_admin?</p>
+<div class="ed-quiz__opcoes"><button type="button">Deixa o código mais lento.</button><button type="button">Evita repetir o mesmo if em todo endpoint e centraliza a regra.</button><button type="button">Dispensa o token.</button><button type="button">Nenhuma.</button></div>
+<p class="ed-quiz__explicacao">💡 Mudou a regra de acesso? Muda num lugar só.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Código morto removido
 - [ ] Nenhum controller acessa `db.query` direto
