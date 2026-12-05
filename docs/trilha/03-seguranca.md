@@ -11,13 +11,32 @@ O sistema guarda CPF, e-mail, telefone e data de nascimento de alunos, muitos de
 
 Dois conceitos que vão guiar esta etapa:
 
-- **Autenticação**: quem é você? (o login e o token)
-- **Autorização**: o que você pode ver e fazer? (aluno vê só os próprios dados)
+<div class="grid cards ed-2col" markdown>
+
+-   :material-card-account-details:{ .lg .middle } **Autenticação**
+
+    *Quem é você?* O login confere a senha e entrega um token. O Edmusys já faz isso bem.
+
+-   :material-shield-lock:{ .lg .middle } **Autorização**
+
+    *O que você pode ver e fazer?* O aluno vê só os próprios dados, o admin vê todos. É aqui que estão as falhas.
+
+</div>
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant A as API
+    N->>A: GET /api/alunos (com token de aluno)
+    A->>A: 1. Autenticação: o token é válido?
+    A->>A: 2. Autorização: aluno pode listar todos?
+    A-->>N: 403 Acesso restrito
+```
 
 !!! warning "Regra de ouro"
     Esconder um botão ou filtrar no JavaScript **não é proteção**. Qualquer pessoa pode chamar a API direto pelo navegador ou com `curl`. Quem decide o que cada um pode ver é o backend.
 
-## 2.1 Listagens abertas
+## 3.1 Listagens abertas
 
 `GET /api/alunos`, `GET /api/professores` e `GET /api/agendamentos` não exigem token:
 
@@ -38,13 +57,34 @@ def exigir_admin(usuario: dict = Depends(obter_usuario_logado)) -> dict:
     return usuario
 ```
 
-```python
-@router.get("")
-def listar_alunos(db: Session = Depends(get_db), _: dict = Depends(exigir_admin)):
-    ...
-```
+E use na rota:
 
-## 2.2 O aluno baixa a lista de todos
+=== ":material-close-circle: Antes"
+
+    ```python
+    @router.get("")
+    def listar_alunos(db: Session = Depends(get_db)):  # (1)!
+        alunos = db.query(AlunoModel).all()
+        return [_serializar_aluno(a) for a in alunos]
+    ```
+
+    1. Nenhuma dependência de usuário: qualquer pessoa na rede recebe CPF, e-mail e telefone de todos.
+
+=== ":material-check-circle: Depois"
+
+    ```python
+    @router.get("")
+    def listar_alunos(
+        db: Session = Depends(get_db),
+        _: dict = Depends(exigir_admin),  # (1)!
+    ):
+        alunos = db.query(AlunoModel).all()
+        return [_serializar_aluno(a) for a in alunos]
+    ```
+
+    1. Sem token, o FastAPI responde 401. Com token que não é de admin, `exigir_admin` responde 403.
+
+## 3.2 O aluno baixa a lista de todos
 
 O portal do aluno busca **todos** os alunos e procura o próprio pelo id ou e-mail no navegador ([`portal_aluno.js:62`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/portal_aluno.js#L62), [`portal_aluno.js:152`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/portal_aluno.js#L152)).
 
@@ -63,10 +103,10 @@ def meus_dados(db: Session = Depends(get_db), usuario: dict = Depends(obter_usua
 
 Faça o mesmo para "minhas aulas" (agendamentos filtrados por `id_aluno` ou `id_professor` do token) e ajuste os portais para usar esses endpoints.
 
-!!! note
+!!! note "Atenção"
     Declare a rota `/me` **antes** de `/{aluno_id}` no arquivo, senão o FastAPI tenta ler `"me"` como número.
 
-## 2.3 Segredos no código
+## 3.3 Segredos no código
 
 - A chave que assina os tokens está fixa em [`security.py:7`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/core/security.py#L7). Quem lê o código consegue gerar um token de admin válido.
 - A conexão do banco (root sem senha) está em [`database.py:5`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/database.py#L5).
@@ -86,11 +126,47 @@ class Settings(BaseSettings):
 settings = Settings()
 ```
 
-Crie um `.env` (fora do Git) e um `.env.example` (no Git, sem valores reais). Para gerar uma chave forte: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+Crie um `.env` (fora do Git) e um `.env.example` (no Git, sem valores reais):
 
-## 2.4 Senha padrão silenciosa
+=== ".env (não vai para o Git)"
+
+    ```ini
+    DATABASE_URL=mysql+pymysql://edmusys:senha-forte@127.0.0.1:3306/edmusys
+    SECRET_KEY=cole-aqui-uma-chave-gerada
+    SEED_DEV_USERS=true
+    ```
+
+=== ".env.example (vai para o Git)"
+
+    ```ini
+    DATABASE_URL=mysql+pymysql://usuario:senha@127.0.0.1:3306/edmusys
+    SECRET_KEY=
+    SEED_DEV_USERS=false
+    ```
+
+ Para gerar uma chave forte: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+
+## 3.4 Senha padrão silenciosa
 
 Se a senha vier vazia ou curta, o sistema troca por `12345678` sem avisar ninguém ([`aluno_controller.py:97`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L97), [`professor_controller.py:97`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/professor_controller.py#L97)). Além disso, admin exige 8 caracteres e aluno/professor 6.
+
+=== ":material-close-circle: Antes"
+
+    ```python
+    senha_plana = dados.senha if dados.senha and len(dados.senha) >= 6 else "12345678"
+    ```
+
+    Ninguém fica sabendo que a senha virou `12345678`, nem o admin, nem o aluno.
+
+=== ":material-check-circle: Depois"
+
+    ```python
+    if not dados.senha or len(dados.senha) < 8:
+        raise HTTPException(status_code=400, detail="A senha deve ter no mínimo 8 caracteres.")
+    senha_plana = dados.senha
+    ```
+
+    Quem cadastrou recebe o erro na hora e corrige.
 
 **O que fazer:** rejeite a entrada com erro 400 e use a mesma regra para todos. Melhor ainda, valide no schema Pydantic:
 
@@ -102,7 +178,7 @@ class AlunoCreate(BaseModel):
     senha: str = Field(min_length=8)
 ```
 
-## 2.5 Outros pontos
+## 3.5 Outros pontos
 
 - **Usuários de teste criados em todo startup** ([`main.py:30-57`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L30-L57)). Crie só quando `settings.seed_dev_users` for verdadeiro.
 - **CORS liberado para qualquer origem com credenciais** ([`main.py:63-69`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L63-L69)). Como frontend e API estão no mesmo servidor, você pode remover o middleware.

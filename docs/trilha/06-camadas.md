@@ -67,6 +67,42 @@ def cadastrar_aluno(
 
 Repare: o service não conhece HTTP (não levanta `HTTPException`), e o controller não conhece SQL.
 
+Para comparar o tamanho do controller:
+
+=== ":material-close-circle: Antes (≈40 linhas)"
+
+    ```python
+    @router.post("", status_code=status.HTTP_201_CREATED)
+    def cadastrar_aluno(dados: AlunoPayload, db: Session = Depends(get_db),
+                        usuario_atual: dict = Depends(obter_usuario_logado)):
+        if usuario_atual.get("role") != "admin":           # autorização
+            raise HTTPException(status_code=403, ...)
+        cpf_limpo = re.sub(r"\D", "", dados.cpf)          # regra
+        if db.query(AlunoModel).filter(...).first():       # SQL
+            raise HTTPException(status_code=400, ...)
+        nasc = _parse_data(...)                            # conversão
+        dias = _normalizar_lista_texto(...)
+        senha_plana = ... else "12345678"                  # regra escondida
+        novo_aluno = AlunoModel(...)                       # persistência
+        db.add(novo_aluno); db.commit(); db.refresh(novo_aluno)
+        return _serializar_aluno(novo_aluno)               # serialização
+    ```
+
+=== ":material-check-circle: Depois (≈10 linhas)"
+
+    ```python
+    @router.post("", response_model=AlunoResponse, status_code=201)
+    def cadastrar_aluno(
+        dados: AlunoCreate,
+        service: AlunoService = Depends(get_aluno_service),
+        _: dict = Depends(exigir_admin),
+    ):
+        try:
+            return service.cadastrar(dados)
+        except EmailJaCadastrado:
+            raise HTTPException(status_code=400, detail="Já existe um aluno com este e-mail.")
+    ```
+
 **4. Um contrato só entre frontend e backend.** Hoje os payloads aceitam dois nomes para o mesmo campo (`alunoId` e `id_aluno`, `dataNascimento` e `data_nascimento`) e as respostas duplicam campos. Escolha um padrão, use `response_model` nas rotas e confira o resultado em `/docs`.
 
 **5. Atualize APIs depreciadas:**

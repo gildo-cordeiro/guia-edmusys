@@ -62,7 +62,59 @@ Sistema de gestão para escolas de música (FastAPI + MySQL).
 
 **4. Organize os arquivos soltos.** Mova o SQL atual para `database/schema.sql` e apague o antigo (o Git guarda o histórico). Imagens de referência podem ir para `docs/`. O `src.7z` provavelmente não precisa estar no repositório.
 
-**5. Commits com um assunto só.** Prefira mensagens no imperativo que digam o que o commit faz: `Adiciona requirements.txt`, `Remove arquivos pyc do repositório`.
+=== ":material-close-circle: Antes"
+
+    ```text
+    Edmusys/
+    ├── edmusys DB atual.sql
+    ├── edmusys.sql
+    ├── Landing EdMusys_ Login e Gestão Musical(tentar ...).png
+    ├── src.7z
+    └── EdMusys/
+        └── app/
+            └── __pycache__/main.cpython-313.pyc
+    ```
+
+=== ":material-check-circle: Depois"
+
+    ```text
+    Edmusys/
+    ├── README.md
+    ├── requirements.txt
+    ├── .gitignore
+    ├── .env.example
+    ├── database/
+    │   └── schema.sql
+    ├── docs/
+    │   └── landing-referencia.png
+    └── EdMusys/
+        └── app/
+    ```
+
+**5. Commits com um assunto só.** Uma boa mensagem diz **o que** o commit faz, no imperativo, e cabe numa linha.
+
+=== ":material-close-circle: Antes"
+
+    ```text
+    f4d74ff Update print statement from 'Hello' to 'Goodbye'
+    ff9c13b Enhance theming and dark mode styles in CSS
+    16a38db Initialize 'edmusys' database and create tables
+    ```
+
+    Mensagens genéricas, e às vezes um commit mistura CSS, banco e JavaScript.
+
+=== ":material-check-circle: Depois"
+
+    ```text
+    a1b2c3d Adiciona requirements.txt
+    d4e5f6a Remove arquivos .pyc do repositório
+    b7c8d9e Exige token de admin para listar alunos
+    ```
+
+    Cada commit tem um assunto só. Se der problema, dá para desfazer só aquele.
+
+!!! tip "Dica"
+    Antes de commitar, rode `git diff --staged` e leia o que vai entrar. Se precisar de "e" para descrever o commit ("adiciona X **e** corrige Y"), provavelmente são dois commits.
 
 ## Checklist
 

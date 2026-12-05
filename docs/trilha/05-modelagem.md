@@ -11,7 +11,7 @@ Esta etapa traduz para o banco as decisões da [etapa 1](01-requisitos.md). Se a
 
 O banco é a parte mais difícil de mudar depois. Um modelo que representa bem o domínio deixa o código simples; um modelo torto obriga o código a fazer malabarismo.
 
-## 4.1 Aula semanal não é uma data
+## 5.1 Aula semanal não é uma data
 
 Hoje, `"Segunda"` vira `2026-11-09` para caber numa coluna `DATE` ([`agendamento_controller.py:13-23`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/agendamento_controller.py#L13-L23)). Isso funciona, mas é uma gambiarra: o domínio é "toda segunda às 18h", não "dia 9 de novembro".
 
@@ -20,7 +20,44 @@ Hoje, `"Segunda"` vira `2026-11-09` para caber numa coluna `DATE` ([`agendamento
 - **Aula recorrente** (a grade): `dia_semana` (0 a 6) + `horario`.
 - **Aula específica** (se um dia precisar de reposição, falta, presença): `data` + `horario`.
 
-## 4.2 Conflito de horário
+=== ":material-close-circle: Antes"
+
+    ```python
+    DATAS_REFERENCIA = {
+        "Segunda": date(2026, 11, 9),  # (1)!
+        "Terça": date(2026, 11, 10),
+        # ...
+    }
+
+    class AgendamentoModel(Base):
+        dia = Column(Date, nullable=False)
+        horario = Column(Time, nullable=False)
+    ```
+
+    1. Uma data inventada só para caber na coluna `DATE`.
+
+=== ":material-check-circle: Depois"
+
+    ```python
+    class AulaRecorrenteModel(Base):
+        __tablename__ = "aula_recorrente"
+        __table_args__ = (
+            UniqueConstraint("id_professor", "dia_semana", "horario"),  # (1)!
+            UniqueConstraint("id_aluno", "dia_semana", "horario"),
+            CheckConstraint("dia_semana BETWEEN 0 AND 5"),  # (2)!
+        )
+
+        id = Column(Integer, primary_key=True)
+        dia_semana = Column(SmallInteger, nullable=False)  # 0 = segunda
+        horario = Column(Time, nullable=False)
+        id_professor = Column(ForeignKey("professor.id_professor"), nullable=False)
+        id_aluno = Column(ForeignKey("aluno.id_aluno"), nullable=False)
+    ```
+
+    1. O próprio banco impede choque de horário (RN06).
+    2. Segunda a sábado (RN07).
+
+## 5.2 Conflito de horário
 
 Nada impede o mesmo professor (ou aluno) de ter duas aulas no mesmo dia e hora, nem de agendar fora da disponibilidade dele.
 
@@ -29,11 +66,24 @@ Nada impede o mesmo professor (ou aluno) de ter duas aulas no mesmo dia e hora, 
 1. No banco: `UNIQUE (id_professor, dia_semana, horario)` e `UNIQUE (id_aluno, dia_semana, horario)`.
 2. No service: checar antes de salvar e devolver uma mensagem clara (`409 Conflict`).
 
-## 4.3 Listas dentro de texto
+```python
+def agendar(self, dados: AulaCreate) -> AulaRecorrenteModel:
+    dia, hora = dados.dia_semana, dados.horario
+    if self.repo.existe_aula(professor=dados.id_professor, dia=dia, hora=hora):
+        raise ChoqueDeHorario("Professor já possui aula neste horário.")
+    if self.repo.existe_aula(aluno=dados.id_aluno, dia=dia, hora=hora):
+        raise ChoqueDeHorario("Aluno já possui aula neste horário.")
+    return self.repo.salvar(dados)
+```
+
+!!! question "Por que nas duas camadas?"
+    O service dá uma mensagem amigável. A constraint garante a regra mesmo se dois admins clicarem em "Agendar" no mesmo segundo, ou se alguém inserir direto no banco.
+
+## 5.3 Listas dentro de texto
 
 `dias_disponiveis = "Segunda, Quinta"` não permite perguntar ao banco quem está livre em um horário. Crie uma tabela de disponibilidade com uma linha por dia e horário.
 
-## 4.4 Pagamentos e planos
+## 5.4 Pagamentos e planos
 
 O status de pagamento existe só no navegador, e o preço dos planos só no JavaScript. Os dois precisam de tabelas próprias no banco (veja o modelo abaixo).
 
@@ -89,7 +139,7 @@ erDiagram
 
 Repare que um único `USUARIO` com um `papel` resolve o problema de o mesmo e-mail existir em duas tabelas e simplifica o login.
 
-## 4.5 Migrações com Alembic
+## 5.5 Migrações com Alembic
 
 Hoje o schema vive em dois scripts SQL e no `create_all` do startup. Com o [Alembic](https://alembic.sqlalchemy.org/), cada mudança no banco vira um arquivo versionado no Git, que qualquer pessoa aplica com `alembic upgrade head`.
 
