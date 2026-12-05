@@ -38,17 +38,13 @@ markdown_extensions:
       permalink: true
 nav:
   - Início: index.md
-  - Conhecendo o projeto:
-      - Como rodar: como-rodar.md
-      - Arquitetura: arquitetura.md
-      - Fluxos principais: fluxos.md
-      - Modelo de dados: modelo-de-dados.md
   - Trilha de melhorias:
       - Visão geral: trilha/index.md
-      - "1. Arrumando o repositório": trilha/01-repositorio.md
-      - "2. Segurança e dados pessoais": trilha/02-seguranca.md
-      - "3. Testes automatizados": trilha/03-testes.md
-      - "4. Modelagem do banco": trilha/04-modelagem.md
-      - "5. Organizando em camadas": trilha/05-camadas.md
-      - "6. Frontend": trilha/06-frontend.md
+      - "1. Requisitos": trilha/01-requisitos.md
+      - "2. Arrumando o repositório": trilha/02-repositorio.md
+      - "3. Segurança e dados pessoais": trilha/03-seguranca.md
+      - "4. Testes automatizados": trilha/04-testes.md
+      - "5. Modelagem do banco": trilha/05-modelagem.md
+      - "6. Organizando em camadas": trilha/06-camadas.md
+      - "7. Frontend": trilha/07-frontend.md
   - Referências: referencias.md

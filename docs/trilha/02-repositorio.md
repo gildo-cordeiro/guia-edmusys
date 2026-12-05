@@ -1,4 +1,4 @@
-# 1. Arrumando o repositório
+# 2. Arrumando o repositório
 
 ## Por que importa
 
@@ -36,7 +36,24 @@ E remova do Git os arquivos que já foram commitados:
 git rm -r --cached EdMusys/app/**/__pycache__
 ```
 
-**3. Escreva o `README.md`.** Use a página [Como rodar](../como-rodar.md) como ponto de partida. Inclua: o que o projeto faz, como instalar, como rodar e os usuários de teste.
+**3. Escreva o `README.md`.** Inclua o que o projeto faz, como instalar, como rodar e os usuários de teste. Um esqueleto:
+
+```markdown
+# EdMusys
+
+Sistema de gestão para escolas de música (FastAPI + MySQL).
+
+## Como rodar
+
+1. Crie o banco rodando `database/schema.sql` no MySQL.
+2. `python -m venv .venv` e ative o ambiente.
+3. `pip install -r requirements.txt`
+4. Dentro de `EdMusys/`: `python -m app.main`
+5. Acesse http://127.0.0.1:8080 (documentação da API em /docs).
+
+## Usuários de teste
+...
+```
 
 **4. Organize os arquivos soltos.** Mova o SQL atual para `database/schema.sql` e apague o antigo (o Git guarda o histórico). Imagens de referência podem ir para `docs/`. O `src.7z` provavelmente não precisa estar no repositório.
 

@@ -1,4 +1,4 @@
-# 5. Organizando em camadas
+# 6. Organizando em camadas
 
 ## Por que importa
 
@@ -21,7 +21,7 @@ Outros sinais:
 
 **1. Apague o código morto.** O Git guarda o histórico; código que ninguém chama só confunde.
 
-**2. Use a dependência `exigir_admin`** da [etapa 2](02-seguranca.md) em vez de repetir o `if`.
+**2. Use a dependência `exigir_admin`** da [etapa 3](03-seguranca.md) em vez de repetir o `if`.
 
 **3. Um repository e um service por entidade:**
 

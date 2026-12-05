@@ -1,5 +1,13 @@
 # Referências
 
+## Engenharia de requisitos e modelagem
+
+- ISO/IEC/IEEE 29148: Engenharia de requisitos (sucessora da IEEE 830)
+- Ian Sommerville, *Engenharia de Software*, capítulo de engenharia de requisitos
+- Craig Larman, *Utilizando UML e Padrões*: modelo de domínio, casos de uso e GRASP
+- Alistair Cockburn, *Escrevendo Casos de Uso Eficazes*
+- [Gherkin: referência da sintaxe](https://cucumber.io/docs/gherkin/reference/)
+
 ## Documentação oficial
 
 - [Tutorial do FastAPI](https://fastapi.tiangolo.com/pt/tutorial/) (em português), principalmente as partes de **Dependências**, **Segurança** e **Testes**

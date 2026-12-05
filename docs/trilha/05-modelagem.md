@@ -1,6 +1,8 @@
-# 4. Modelagem do banco
+# 5. Modelagem do banco
 
 ## Por que importa
+
+Esta etapa traduz para o banco as decisões da [etapa 1](01-requisitos.md). Se a mensalidade, o plano e o vínculo professor-aluno ainda não estão resolvidos no documento, resolva lá primeiro.
 
 O banco é a parte mais difícil de mudar depois. Um modelo que representa bem o domínio deixa o código simples; um modelo torto obriga o código a fazer malabarismo.
 

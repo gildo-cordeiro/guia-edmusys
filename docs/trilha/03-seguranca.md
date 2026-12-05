@@ -1,4 +1,4 @@
-# 2. Segurança e dados pessoais
+# 3. Segurança e dados pessoais
 
 ## Por que importa
 
@@ -101,7 +101,7 @@ class AlunoCreate(BaseModel):
 
 - **Usuários de teste criados em todo startup** ([`main.py:30-57`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L30-L57)). Crie só quando `settings.seed_dev_users` for verdadeiro.
 - **CORS liberado para qualquer origem com credenciais** ([`main.py:63-69`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L63-L69)). Como frontend e API estão no mesmo servidor, você pode remover o middleware.
-- **XSS nos portais**: veja a [etapa 6](06-frontend.md).
+- **XSS nos portais**: veja a [etapa 7](07-frontend.md).
 
 ## Checklist
 

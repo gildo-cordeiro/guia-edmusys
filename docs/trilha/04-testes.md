@@ -1,10 +1,10 @@
-# 3. Testes automatizados
+# 4. Testes automatizados
 
 ## Por que importa
 
-Hoje, para saber se algo quebrou, você precisa abrir o navegador e clicar. Com testes, um comando confere tudo em segundos, e você ganha coragem para refatorar nas etapas 4 e 5.
+Hoje, para saber se algo quebrou, você precisa abrir o navegador e clicar. Com testes, um comando confere tudo em segundos, e você ganha coragem para refatorar nas etapas 5 e 5.
 
-Um bom primeiro objetivo: **provar com testes que as correções da etapa 2 funcionam**.
+Um bom primeiro objetivo: **provar com testes que as correções da etapa 3 funcionam**.
 
 ## O que fazer
 
@@ -75,7 +75,7 @@ def test_segundo_admin_sem_token_e_bloqueado(client):
     assert client.post("/api/admins", json=outro).status_code == 403
 ```
 
-O primeiro teste vai **falhar** com o código atual. Isso é bom: ele prova o problema da etapa 2. Quando você corrigir, ele passa.
+O primeiro teste vai **falhar** com o código atual. Isso é bom: ele prova o problema da etapa 3. Quando você corrigir, ele passa.
 
 **4. Rode:** `pytest -v` dentro de `EdMusys/`.
 
@@ -83,11 +83,11 @@ O primeiro teste vai **falhar** com o código atual. Isso é bom: ele prova o pr
 
 - Login com e-mail e com CPF (com e sem pontuação).
 - Aluno logado não consegue ver dados de outro aluno.
-- Não é possível agendar dois horários iguais para o mesmo professor (depois da etapa 4).
+- Não é possível agendar dois horários iguais para o mesmo professor (depois da etapa 5).
 
 ## Checklist
 
 - [ ] `tests/conftest.py` com banco em memória
-- [ ] Pelo menos um teste para cada correção da etapa 2
+- [ ] Pelo menos um teste para cada correção da etapa 3
 - [ ] `pytest` passando
 - [ ] Como rodar os testes explicado no README

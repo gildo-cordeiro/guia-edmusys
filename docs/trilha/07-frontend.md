@@ -1,4 +1,4 @@
-# 6. Frontend
+# 7. Frontend
 
 ## 6.1 XSS nos portais
 
@@ -10,7 +10,7 @@ Se alguém cadastrar um nome como `<img src=x onerror="alert(1)">`, esse código
 
 ## 6.2 Fonte única de verdade
 
-Os scripts guardam listas de alunos, professores, horários e pagamentos no `localStorage` como cache. Isso faz o que aparece na tela poder divergir do banco. Depois da [etapa 4](04-modelagem.md), o banco é a única verdade: o `localStorage` deve guardar só o token e preferências como o tema.
+Os scripts guardam listas de alunos, professores, horários e pagamentos no `localStorage` como cache. Isso faz o que aparece na tela poder divergir do banco. Depois da [etapa 5](05-modelagem.md), o banco é a única verdade: o `localStorage` deve guardar só o token e preferências como o tema.
 
 ## 6.3 Arquivos grandes demais
 
@@ -35,7 +35,7 @@ Um `api.js` central também resolve num lugar só o caso de token expirado (resp
 
 ## 6.4 A proteção de página é só visual
 
-O `auth.js` checa se existe um token no `localStorage`, mas não se ele é válido nem qual é o papel real. Tudo bem, desde que você lembre: quem protege os dados é a API (etapa 2). A guarda no frontend serve só para a experiência do usuário.
+O `auth.js` checa se existe um token no `localStorage`, mas não se ele é válido nem qual é o papel real. Tudo bem, desde que você lembre: quem protege os dados é a API (etapa 3). A guarda no frontend serve só para a experiência do usuário.
 
 ## Checklist
 
