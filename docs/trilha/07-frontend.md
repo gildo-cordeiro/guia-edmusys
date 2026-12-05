@@ -5,6 +5,23 @@
 
     <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 3</span>
 
+## :material-youtube: Assista
+
+Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as abas para trocar de vídeo.
+
+=== "JavaScript #09: Introdução ao DOM"
+
+    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/WWZX8RWLxIk" title="JavaScript #09: Introdução ao DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
+    Como o JavaScript enxerga e altera a página. Base para entender o risco do innerHTML na seção 7.1. [Abrir no YouTube](https://www.youtube.com/watch?v=WWZX8RWLxIk){ target=_blank }
+
+=== "JavaScript #10: Eventos DOM"
+
+    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/wWnBB-mZIvY" title="JavaScript #10: Eventos DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+
+    Como reagir a cliques e outras ações do usuário. [Abrir no YouTube](https://www.youtube.com/watch?v=wWnBB-mZIvY){ target=_blank }
+
+
 ## Por que importa
 
 O frontend é o que o usuário vê, mas não é onde a segurança mora. Aqui o objetivo é que a interface seja **segura** (não executa código de terceiros), **fiel** (mostra o que está no banco) e **fácil de manter** (arquivos pequenos, cada um com um papel).
