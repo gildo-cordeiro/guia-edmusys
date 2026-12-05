@@ -74,12 +74,17 @@
 }
 [data-md-color-scheme="slate"] .ed-badge { color: var(--ed-gold); }
 
-/* Vídeos do YouTube (16:9, responsivo) */
+/* Área de conteúdo mais larga em telas grandes (padrão do Material: 61rem) */
+.md-grid { max-width: 76rem; }
+
+/* Vídeos do YouTube (16:9, responsivo, sempre na largura do conteúdo) */
 .ed-video {
   position: relative; aspect-ratio: 16 / 9; width: 100%;
   margin: .6rem 0 .3rem; border-radius: .6rem; overflow: hidden;
   box-shadow: 0 4px 18px rgba(31, 42, 68, .18);
+  background: #000;
 }
+[data-md-color-scheme="slate"] .ed-video { box-shadow: 0 4px 22px rgba(0, 0, 0, .55); outline: 1px solid rgba(224, 169, 42, .25); }
 .ed-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* Tabelas mais leves */

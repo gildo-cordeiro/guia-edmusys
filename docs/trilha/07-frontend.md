@@ -11,13 +11,13 @@ Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as 
 
 === "JavaScript #09: Introdução ao DOM"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/WWZX8RWLxIk" title="JavaScript #09: Introdução ao DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/WWZX8RWLxIk" title="JavaScript #09: Introdução ao DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Como o JavaScript enxerga e altera a página. Base para entender o risco do innerHTML na seção 7.1. [Abrir no YouTube](https://www.youtube.com/watch?v=WWZX8RWLxIk){ target=_blank }
 
 === "JavaScript #10: Eventos DOM"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/wWnBB-mZIvY" title="JavaScript #10: Eventos DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/wWnBB-mZIvY" title="JavaScript #10: Eventos DOM" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Como reagir a cliques e outras ações do usuário. [Abrir no YouTube](https://www.youtube.com/watch?v=wWnBB-mZIvY){ target=_blank }
 

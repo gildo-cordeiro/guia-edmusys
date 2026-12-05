@@ -11,7 +11,7 @@ Uma aula do Curso em Vídeo para acompanhar esta etapa.
 
 === "POO #07a: Relacionamento entre classes"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/GLHbxDU9iBA" title="POO #07a: Relacionamento entre classes" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/GLHbxDU9iBA" title="POO #07a: Relacionamento entre classes" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Aula do Gustavo Guanabara (Curso em Vídeo) sobre como classes se relacionam, base para ler e desenhar o diagrama de classes da seção 1.7. [Abrir no YouTube](https://www.youtube.com/watch?v=GLHbxDU9iBA){ target=_blank }
 

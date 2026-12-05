@@ -11,13 +11,13 @@ Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as 
 
 === "Curso de Git e GitHub"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA" title="Curso de Git e GitHub" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA" title="Curso de Git e GitHub" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Playlist completa do Curso em Vídeo: repositório, commits, branches e GitHub, do zero. O curso usa o GitHub Desktop, sem terminal; os comandos equivalentes estão nesta página. [Abrir no YouTube](https://www.youtube.com/playlist?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA){ target=_blank }
 
 === "Python #08: Utilizando módulos"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/oOUyhGNib2Q" title="Python #08: Utilizando módulos" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/oOUyhGNib2Q" title="Python #08: Utilizando módulos" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     O que são módulos e bibliotecas externas do PyPI. Ajuda a entender por que precisamos de um gerenciador de dependências. [Abrir no YouTube](https://www.youtube.com/watch?v=oOUyhGNib2Q){ target=_blank }
 
