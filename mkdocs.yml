@@ -82,4 +82,6 @@ nav:
       - "5. Modelagem do banco": trilha/05-modelagem.md
       - "6. Organizando em camadas": trilha/06-camadas.md
       - "7. Frontend": trilha/07-frontend.md
+  - Fundamentos:
+      - Frameworks: fundamentos/frameworks.md
   - Referências: referencias.md
