@@ -1,5 +1,10 @@
 # 7. Frontend
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a evitar XSS, organizar o JavaScript em módulos e usar o banco como única fonte de verdade.
+
+    <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 3</span>
+
 ## 6.1 XSS nos portais
 
 O painel do admin usa `escapeHtml` antes de colocar nomes no HTML, o que é ótimo. Os portais do aluno e do professor não usam, e montam HTML com dados vindos do banco via `innerHTML`.

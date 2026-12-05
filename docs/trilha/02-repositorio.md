@@ -1,5 +1,10 @@
 # 2. Arrumando o repositório
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a deixar o projeto fácil de instalar e entender: README, dependências, .gitignore e commits com um assunto só.
+
+    <span class="ed-badge">Esforço: Pequeno</span> <span class="ed-badge">Antes: Etapa 1</span>
+
 ## Por que importa
 
 O repositório é a porta de entrada do projeto. Quem chega (um colega, um recrutador, você daqui a seis meses) precisa conseguir entender e rodar o projeto sem perguntar nada a ninguém.
