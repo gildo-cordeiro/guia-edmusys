@@ -1,5 +1,10 @@
 # 6. Organizando em camadas
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a separar controller, service e repository, eliminar duplicação e código morto.
+
+    <span class="ed-badge">Esforço: Grande</span> <span class="ed-badge">Antes: Etapas 4 e 5</span>
+
 ## Por que importa
 
 Separar responsabilidades deixa cada parte pequena, fácil de testar e fácil de trocar. Quando a regra "não pode ter conflito de horário" mora num service, ela vale para qualquer rota que agende aula, e você testa sem precisar de HTTP.

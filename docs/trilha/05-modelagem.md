@@ -1,5 +1,10 @@
 # 5. Modelagem do banco
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a transformar o modelo de domínio em tabelas bem normalizadas, com constraints e migrações.
+
+    <span class="ed-badge">Esforço: Grande</span> <span class="ed-badge">Antes: Etapas 1 e 4</span>
+
 ## Por que importa
 
 Esta etapa traduz para o banco as decisões da [etapa 1](01-requisitos.md). Se a mensalidade, o plano e o vínculo professor-aluno ainda não estão resolvidos no documento, resolva lá primeiro.

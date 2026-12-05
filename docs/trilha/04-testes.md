@@ -1,5 +1,10 @@
 # 4. Testes automatizados
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a escrever testes automatizados com pytest e provar que as correções de segurança funcionam.
+
+    <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 3</span>
+
 ## Por que importa
 
 Hoje, para saber se algo quebrou, você precisa abrir o navegador e clicar. Com testes, um comando confere tudo em segundos, e você ganha coragem para refatorar nas etapas 5 e 5.

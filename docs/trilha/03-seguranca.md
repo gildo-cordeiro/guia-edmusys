@@ -1,5 +1,10 @@
 # 3. Segurança e dados pessoais
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a diferenciar autenticação de autorização, proteger dados pessoais (LGPD) e tirar segredos do código.
+
+    <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 2</span>
+
 ## Por que importa
 
 O sistema guarda CPF, e-mail, telefone e data de nascimento de alunos, muitos deles menores de idade. No Brasil isso é protegido pela [LGPD](https://www.gov.br/anpd/pt-br). Segurança não é um recurso extra para depois: é parte de o sistema funcionar.

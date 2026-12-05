@@ -1,29 +1,62 @@
 site_name: Guia Edmusys
 site_description: Trilha de aprendizado para evoluir o Edmusys, passo a passo
 docs_dir: docs
+repo_url: https://github.com/gildo-cordeiro/guia-edmusys
+repo_name: guia-edmusys
+copyright: Guia de mentoria do EdMusys
 theme:
   name: material
   language: pt-BR
+  icon:
+    logo: material/music-clef-treble
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
-    - scheme: default
-      primary: amber
-      accent: deep orange
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Modo escuro
-    - scheme: slate
-      primary: amber
-      accent: deep orange
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Modo claro
   features:
+    - navigation.instant
+    - navigation.tracking
     - navigation.sections
+    - navigation.top
     - navigation.footer
+    - toc.follow
     - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
     - search.highlight
+    - search.suggest
+extra_css:
+  - stylesheets/extra.css
 markdown_extensions:
+  - abbr
+  - attr_list
+  - md_in_html
+  - def_list
   - admonition
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.details
   - pymdownx.superfences:
       custom_fences:

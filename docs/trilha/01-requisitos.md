@@ -1,5 +1,10 @@
 # 1. Requisitos: o ponto de partida
 
+!!! abstract "Nesta etapa"
+    Você vai aprender a escrever requisitos verificáveis, encontrar contradições, criar critérios de aceitação e montar uma matriz de rastreabilidade.
+
+    <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Ler o Documento de Requisitos v1.3 e a Especificação v1.1</span>
+
 ## Por que começar por aqui
 
 Código bom implementando o requisito errado continua errado. Antes de mexer no sistema, vale garantir que o **Documento de Requisitos (v1.3)** e a **Especificação (v1.1)** dizem exatamente o que a escola precisa, sem contradições. Tudo o que vem depois (banco, testes, camadas) usa esses documentos como referência.
@@ -37,6 +42,22 @@ Perguntas que o documento precisa responder:
 
 - Um administrador pode ter o mesmo e-mail de um aluno? Se sim, o que o login faz?
 - No vínculo duplo existem duas senhas, uma em cada registro? E se forem diferentes?
+
+Veja como a regra pode ficar mais precisa:
+
+=== "Antes"
+
+    > **RN02.** Não pode haver duplicidade de CPF ou e-mail dentro de um mesmo perfil de ator. Contudo, como exceção controlada, um Professor pode registrar-se também como Aluno de outro instrumento musical, permitindo que seus dados cadastrais se repitam entre os registros de Professor e Aluno.
+
+=== "Depois"
+
+    > **RN02.** Cada CPF e cada e-mail identificam **uma única pessoa** no sistema, qualquer que seja o perfil.
+    >
+    > **RN02.1.** Uma pessoa com perfil Professor pode ter também o perfil Aluno, desde que em instrumento diferente (RN03). Os dois perfis compartilham os mesmos dados pessoais e a mesma senha.
+    >
+    > **RN02.2.** Uma pessoa com perfil Administrador não pode ter outro perfil.
+
+A versão "depois" responde às duas perguntas e deixa claro como o login deve se comportar.
 
 **Super Administrador.** `PerfilAcesso` tem `SUPER_ADMIN` e `ADMIN`, e o glossário diz que o Super Admin gerencia os outros administradores. Mas o RF02 deixa **qualquer** admin criar outro, e nenhum requisito diferencia os dois. Ou ele ganha requisitos próprios, ou sai do modelo.
 
