@@ -184,7 +184,34 @@ class AlunoCreate(BaseModel):
 - **CORS liberado para qualquer origem com credenciais** ([`main.py:63-69`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L63-L69)). Como frontend e API estão no mesmo servidor, você pode remover o middleware.
 - **XSS nos portais**: veja a [etapa 7](07-frontend.md).
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Um aluno logado chama GET /api/alunos e recebe a lista de todos. Que tipo de falha é essa?</p>
+<div class="ed-quiz__opcoes"><button type="button">Autenticação</button><button type="button">Autorização</button><button type="button">Criptografia</button><button type="button">Desempenho</button></div>
+<p class="ed-quiz__explicacao">💡 O sistema sabe quem ele é (autenticação funcionou), mas deixou ele ver o que não deveria (autorização).</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Esconder o botão &quot;Alunos&quot; no frontend protege os dados?</p>
+<div class="ed-quiz__opcoes"><button type="button">Sim, se o botão não aparece ninguém acessa.</button><button type="button">Não, qualquer pessoa pode chamar a API direto.</button><button type="button">Sim, desde que o JavaScript esteja minificado.</button><button type="button">Só no celular.</button></div>
+<p class="ed-quiz__explicacao">💡 Quem decide o que cada um pode ver é o backend. O frontend só melhora a experiência.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="2">
+<p class="ed-quiz__pergunta">Onde a SECRET_KEY dos tokens deve ficar?</p>
+<div class="ed-quiz__opcoes"><button type="button">No código, para não se perder.</button><button type="button">No README.</button><button type="button">Num arquivo .env fora do Git, lido por variável de ambiente.</button><button type="button">No localStorage do navegador.</button></div>
+<p class="ed-quiz__explicacao">💡 Quem tem a chave consegue gerar tokens de admin. Ela nunca deve ir para o repositório.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Nenhuma rota devolve dados pessoais sem token
 - [ ] Aluno e professor só acessam os próprios dados, via `/me`

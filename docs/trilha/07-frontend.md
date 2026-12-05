@@ -82,7 +82,34 @@ Um `api.js` central também resolve num lugar só o caso de token expirado (resp
 
 O `auth.js` checa se existe um token no `localStorage`, mas não se ele é válido nem qual é o papel real. Tudo bem, desde que você lembre: quem protege os dados é a API (etapa 3). A guarda no frontend serve só para a experiência do usuário.
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Qual linha está protegida contra XSS?</p>
+<div class="ed-quiz__opcoes"><button type="button">el.innerHTML = aluno.nome</button><button type="button">el.textContent = aluno.nome</button><button type="button">el.outerHTML = aluno.nome</button><button type="button">document.write(aluno.nome)</button></div>
+<p class="ed-quiz__explicacao">💡 textContent nunca interpreta o valor como HTML.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">O que deve ficar no localStorage depois das melhorias?</p>
+<div class="ed-quiz__opcoes"><button type="button">Lista de alunos e pagamentos.</button><button type="button">Só o token e preferências como o tema.</button><button type="button">A senha do usuário.</button><button type="button">Nada, nem o token.</button></div>
+<p class="ed-quiz__explicacao">💡 Os dados vêm sempre da API; o banco é a única fonte de verdade.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Para que serve um api.js central?</p>
+<div class="ed-quiz__opcoes"><button type="button">Para deixar o site mais bonito.</button><button type="button">Para concentrar os fetch, o header de autenticação e o tratamento de 401.</button><button type="button">Para substituir o backend.</button><button type="button">Para guardar o banco no navegador.</button></div>
+<p class="ed-quiz__explicacao">💡 Um lugar só para falar com a API facilita manter e corrigir.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Todo dado do banco escapado antes de ir para `innerHTML`
 - [ ] `localStorage` só com token e preferências

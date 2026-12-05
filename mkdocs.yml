@@ -43,6 +43,8 @@ theme:
     - search.suggest
 extra_css:
   - stylesheets/extra.css
+extra_javascript:
+  - javascripts/interativo.js
 markdown_extensions:
   - abbr
   - attr_list

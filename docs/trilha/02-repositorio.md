@@ -296,7 +296,34 @@ Sistema de gestão para escolas de música (FastAPI + MySQL).
 !!! tip "Dica"
     Antes de commitar, rode `git diff --staged` e leia o que vai entrar. Se precisar de "e" para descrever o commit ("adiciona X **e** corrige Y"), provavelmente são dois commits.
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">Para que serve o lockfile (uv.lock)?</p>
+<div class="ed-quiz__opcoes"><button type="button">Para impedir que outras pessoas editem o projeto.</button><button type="button">Para registrar as versões exatas de todas as dependências, inclusive as transitivas.</button><button type="button">Para guardar as senhas do banco.</button><button type="button">Para listar só as bibliotecas que você importa.</button></div>
+<p class="ed-quiz__explicacao">💡 O manifesto lista as dependências diretas com faixas de versão. O lockfile trava tudo, para todo mundo instalar exatamente o mesmo.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="2">
+<p class="ed-quiz__pergunta">Qual destes NÃO deve ir para o Git?</p>
+<div class="ed-quiz__opcoes"><button type="button">pyproject.toml</button><button type="button">uv.lock</button><button type="button">.venv/</button><button type="button">.python-version</button></div>
+<p class="ed-quiz__explicacao">💡 A .venv/ é gerada na máquina de cada pessoa com <code>uv sync</code> e pode ter centenas de MB.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="2">
+<p class="ed-quiz__pergunta">Qual mensagem de commit segue as boas práticas?</p>
+<div class="ed-quiz__opcoes"><button type="button">Ajustes</button><button type="button">Corrige login e muda CSS e adiciona tabela</button><button type="button">Exige token de admin para listar alunos</button><button type="button">update</button></div>
+<p class="ed-quiz__explicacao">💡 Imperativo, um assunto só e diz o que o commit faz.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Consigo explicar ambiente virtual, manifesto, lockfile e dependência transitiva
 - [ ] `pyproject.toml` e `uv.lock` no Git, com `bcrypt<5` fixado

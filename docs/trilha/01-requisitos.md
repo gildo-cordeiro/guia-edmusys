@@ -154,7 +154,34 @@ Monte uma tabela ligando cada requisito ao resto. Ela mostra na hora o que ainda
 | RF13 / RN03 | UC13 | `Professor.registrarComoAluno` | — | — | ❌ Não implementado |
 | RN01 | UC02 | `Administrador.validarCpf` | `controller/admin_controller.py` | — | ⚠️ Sem Módulo 11 |
 
+## Teste seus conhecimentos
+
+Clique na alternativa que você acha correta. A explicação aparece logo depois.
+
+<div class="ed-quiz" data-correta="2">
+<p class="ed-quiz__pergunta">Qual destes requisitos é verificável?</p>
+<div class="ed-quiz__opcoes"><button type="button">O sistema deve ser rápido.</button><button type="button">A interface deve ser intuitiva.</button><button type="button">A grade semanal deve carregar em menos de 2 s com 500 alunos cadastrados.</button><button type="button">O aluno deve ver a mensalidade imediatamente.</button></div>
+<p class="ed-quiz__explicacao">💡 Só a terceira tem um critério objetivo (tempo e volume). As outras dependem da opinião de quem testa.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="0">
+<p class="ed-quiz__pergunta">Por que &quot;Preencher instrumento automático&quot; não deveria ser um caso de uso com «include»?</p>
+<div class="ed-quiz__opcoes"><button type="button">Porque é um passo do sistema dentro de Agendar Aula, não um objetivo do ator.</button><button type="button">Porque «include» só pode ser usado com o ator Aluno.</button><button type="button">Porque casos de uso não podem ter verbos.</button><button type="button">Porque o instrumento deveria ser digitado pelo admin.</button></div>
+<p class="ed-quiz__explicacao">💡 «include» é para comportamento reaproveitado por vários casos de uso. Um passo interno vira uma linha do fluxo principal.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
+<div class="ed-quiz" data-correta="1">
+<p class="ed-quiz__pergunta">O que acontece hoje, pelas regras do documento, se o último administrador excluir a própria conta?</p>
+<div class="ed-quiz__opcoes"><button type="button">Nada, a conta não pode ser excluída.</button><button type="button">O sistema volta ao estado &quot;virgem&quot; e o cadastro público de administrador reabre.</button><button type="button">Todos os alunos são excluídos em cascata.</button><button type="button">O professor mais antigo vira administrador.</button></div>
+<p class="ed-quiz__explicacao">💡 RF12 permite excluir a conta e RN04 reabre o cadastro quando há 0 administradores. Falta uma regra proibindo excluir o último.</p>
+<button type="button" class="ed-quiz__refazer">Tentar de novo</button>
+</div>
+
 ## Checklist
+
+Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Mensalidade modelada com ciclo mensal (conceito + regra)
 - [ ] RN02, Super Admin e RN11 x RK04 resolvidos
