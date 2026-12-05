@@ -69,99 +69,84 @@ O manifesto lista só a primeira coluna. O lockfile lista tudo.
 !!! tip "Você já conhece isso de outras linguagens"
     É a mesma ideia do `package.json` + `package-lock.json` no JavaScript, ou do `pom.xml` no Java com Maven.
 
-### As opções em Python
+### A ferramenta: uv
 
-| | pip + venv + requirements.txt | Poetry | uv |
-|---|---|---|---|
-| Já vem com o Python | ✅ | ❌ | ❌ |
-| Cria o ambiente virtual | Manual (`python -m venv`) | ✅ | ✅ |
-| Manifesto | `requirements.txt` | `pyproject.toml` | `pyproject.toml` |
-| Lockfile de verdade | ❌ (`pip freeze` é uma aproximação) | ✅ `poetry.lock` | ✅ `uv.lock` |
-| Separa dependências de desenvolvimento | Manual (dois arquivos) | ✅ | ✅ |
-| Instala a versão do Python | ❌ | ❌ | ✅ |
-| Velocidade | Normal | Normal | Muito rápido |
+No Edmusys vamos usar o **[uv](https://docs.astral.sh/uv/)**. Ele faz sozinho as três coisas acima: cria o ambiente virtual, mantém o manifesto (`pyproject.toml`) e gera o lockfile (`uv.lock`).
 
-**Recomendação para o Edmusys: uv.** Ele usa o `pyproject.toml`, que é o padrão oficial do Python para descrever projetos ([PEP 621](https://peps.python.org/pep-0621/)), gera lockfile e resolve o ambiente virtual sozinho. Entender o pip continua importante, porque tudo isso é construído em cima dele, então os dois caminhos estão abaixo.
+<div class="grid cards ed-2col" markdown>
+
+-   :material-console:{ .lg .middle } **Um comando para tudo**
+
+    `uv add` instala, atualiza o manifesto e o lockfile de uma vez. Nada de editar arquivo à mão.
+
+-   :material-lock-check:{ .lg .middle } **Lockfile de verdade**
+
+    O `uv.lock` trava todas as versões, inclusive as transitivas. Todo mundo instala exatamente o mesmo.
+
+-   :material-language-python:{ .lg .middle } **Instala o Python certo**
+
+    Se a versão do projeto não estiver na máquina, o uv baixa. Acabou o "aqui é 3.11, aí é 3.13".
+
+-   :material-lightning-bolt:{ .lg .middle } **Padrão oficial e rápido**
+
+    Usa o `pyproject.toml` ([PEP 621](https://peps.python.org/pep-0621/)), o formato oficial do Python, e instala em segundos.
+
+</div>
+
+!!! info "Outras ferramentas que você vai encontrar"
+    - **pip + venv + requirements.txt:** já vêm com o Python e aparecem em muitos tutoriais e projetos antigos. Não têm lockfile de verdade e você precisa ativar o ambiente e editar o `requirements.txt` à mão. O uv é construído sobre os mesmos conceitos.
+    - **Poetry:** também usa `pyproject.toml` e tem lockfile (`poetry.lock`). É popular, mas mais lento e não instala o Python.
+
+    Vale saber que existem, mas no Edmusys o caminho é um só: **uv**.
 
 ### Passo a passo no Edmusys
 
-=== ":material-lightning-bolt: Com uv (recomendado)"
+**1. Instale o uv** ([instruções oficiais](https://docs.astral.sh/uv/getting-started/installation/)):
 
-    **1. Instale o uv** ([instruções oficiais](https://docs.astral.sh/uv/getting-started/installation/)):
+```bash
+# Linux / macOS
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-    ```bash
-    # Linux / macOS
-    curl -LsSf https://astral.sh/uv/install.sh | sh
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-    # Windows (PowerShell)
-    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-    ```
+**2. Inicie o projeto** na raiz do repositório:
 
-    **2. Inicie o projeto** na raiz do repositório:
+```bash
+uv init --bare --name edmusys  # (1)!
+uv python pin 3.12             # (2)!
+```
 
-    ```bash
-    uv init --bare --name edmusys  # (1)!
-    uv python pin 3.12             # (2)!
-    ```
+1. `--bare` cria só o `pyproject.toml`, sem arquivos de exemplo.
+2. Grava a versão do Python em `.python-version`. Se ela não estiver instalada, o uv baixa sozinho.
 
-    1. `--bare` cria só o `pyproject.toml`, sem arquivos de exemplo.
-    2. Grava a versão do Python em `.python-version`. Se ela não estiver instalada, o uv baixa sozinho.
+**3. Adicione as dependências diretas:**
 
-    **3. Adicione as dependências diretas:**
+```bash
+uv add fastapi "uvicorn[standard]" sqlalchemy pymysql \
+       "python-jose[cryptography]" "passlib[bcrypt]" "bcrypt<5"
+uv add --dev pytest httpx  # (1)!
+```
 
-    ```bash
-    uv add fastapi "uvicorn[standard]" sqlalchemy pymysql \
-           "python-jose[cryptography]" "passlib[bcrypt]" "bcrypt<5"
-    uv add --dev pytest httpx  # (1)!
-    ```
+1. Dependências de **desenvolvimento**: só quem programa precisa delas, o servidor de produção não.
 
-    1. Dependências de **desenvolvimento**: só quem programa precisa delas, o servidor de produção não.
+O uv cria a `.venv/`, resolve as versões e grava tudo em `pyproject.toml` e `uv.lock`.
 
-    O uv cria a `.venv/`, resolve as versões e grava tudo em `pyproject.toml` e `uv.lock`.
+**4. Rode o projeto sem ativar nada:**
 
-    **4. Rode o projeto sem ativar nada:**
+```bash
+cd EdMusys
+uv run python -m app.main
+uv run pytest
+```
 
-    ```bash
-    cd EdMusys
-    uv run python -m app.main
-    uv run pytest
-    ```
+**5. Quem clonar o repositório roda um comando só:**
 
-    **5. Quem clonar o repositório roda um comando só:**
+```bash
+uv sync
+```
 
-    ```bash
-    uv sync
-    ```
-
-=== ":material-language-python: Com pip + venv"
-
-    **1. Crie e ative o ambiente virtual:**
-
-    ```bash
-    python -m venv .venv
-    source .venv/bin/activate      # Windows: .venv\Scripts\activate
-    ```
-
-    **2. Escreva o `requirements.txt` à mão**, só com as dependências diretas:
-
-    ```text
-    fastapi>=0.115
-    uvicorn[standard]>=0.30
-    sqlalchemy>=2.0
-    pymysql>=1.1
-    python-jose[cryptography]>=3.3
-    passlib[bcrypt]>=1.7.4
-    bcrypt<5
-    ```
-
-    **3. Instale:**
-
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-    !!! warning "Por que não usar só `pip freeze > requirements.txt`?"
-        O `pip freeze` lista **tudo** o que está instalado no ambiente, inclusive bibliotecas que você testou e esqueceu. Use para conferir versões, não como manifesto.
 
 O `pyproject.toml` gerado pelo uv fica parecido com este:
 
@@ -198,13 +183,18 @@ dev = [
 
 ### Comandos do dia a dia
 
-| Quero... | uv | pip |
-|---|---|---|
-| Instalar tudo depois de clonar | `uv sync` | `pip install -r requirements.txt` |
-| Adicionar uma biblioteca | `uv add nome` | `pip install nome` e editar o arquivo à mão |
-| Remover uma biblioteca | `uv remove nome` | `pip uninstall nome` e editar o arquivo à mão |
-| Atualizar as versões travadas | `uv lock --upgrade` | Editar o arquivo e reinstalar |
-| Rodar algo no ambiente | `uv run comando` | Ativar a `.venv` e rodar |
+| Quero... | Comando |
+|---|---|
+| Instalar tudo depois de clonar | `uv sync` |
+| Adicionar uma biblioteca | `uv add nome` |
+| Adicionar uma biblioteca só de desenvolvimento | `uv add --dev nome` |
+| Remover uma biblioteca | `uv remove nome` |
+| Atualizar as versões travadas | `uv lock --upgrade` |
+| Ver a árvore de dependências | `uv tree` |
+| Rodar algo no ambiente | `uv run comando` |
+
+!!! tip "Grave isto"
+    Clonou um projeto com uv? **`uv sync`**. Precisa de uma biblioteca nova? **`uv add`**. Vai rodar algo? **`uv run`**. Esses três comandos resolvem 90% do dia a dia.
 
 !!! question "Exercício"
     1. Configure o uv no Edmusys seguindo o passo a passo.
