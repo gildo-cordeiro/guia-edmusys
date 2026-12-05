@@ -11,13 +11,13 @@ Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as 
 
 === "MySQL #14: Modelo relacional"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/8fxKJWJcRTw" title="MySQL #14: Modelo relacional" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/8fxKJWJcRTw" title="MySQL #14: Modelo relacional" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Entidades, relacionamentos e cardinalidade, com o diagrama entidade-relacionamento. [Abrir no YouTube](https://www.youtube.com/watch?v=8fxKJWJcRTw){ target=_blank }
 
 === "MySQL #15: Chaves estrangeiras e JOIN"
 
-    <div class="ed-video"><iframe src="https://www.youtube-nocookie.com/embed/paZNDJAPT4E" title="MySQL #15: Chaves estrangeiras e JOIN" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/paZNDJAPT4E" title="MySQL #15: Chaves estrangeiras e JOIN" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
 
     Como ligar tabelas com chave estrangeira, o que vamos usar no lugar das listas dentro de texto. [Abrir no YouTube](https://www.youtube.com/watch?v=paZNDJAPT4E){ target=_blank }
 
