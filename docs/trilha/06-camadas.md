@@ -5,9 +5,42 @@
 
     <span class="ed-badge">Esforço: Grande</span> <span class="ed-badge">Antes: Etapas 4 e 5</span>
 
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
+
+- Organizar o projeto em `controller/`, `services/` e `repositories/`.
+- Escrever um controller enxuto que só chama o service: o `auth_controller.py`.
+- Extrair funções auxiliares, como `_parse_data` e `_serializar_aluno`.
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- **Por que** as camadas existem, e o que cada uma pode ou não saber.
+- Entregar o service à rota com `Depends`.
+- **Falhar alto**: recusar dado inválido em vez de inventar um valor.
+</div>
+</div>
+
 ## Por que importa
 
+Você já criou as pastas `services/` e `repositories/`, e o [`auth_controller.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/auth_controller.py) usa o `AuthService` direitinho. Mas nos outros controllers ninguém chama essas camadas: o [`AlunoService`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/services/aluno_service.py) existe e nenhuma rota usa. A estrutura está lá; falta entender **para que** ela serve, e aí ela passa a ser usada naturalmente.
+
 Separar responsabilidades deixa cada parte pequena, fácil de testar e fácil de trocar. Quando a regra "não pode ter conflito de horário" mora num service, ela vale para qualquer rota que agende aula, e você testa sem precisar de HTTP.
+
+Cada camada tem uma pergunta que responde, e coisas que **não** deveria saber:
+
+```mermaid
+flowchart TB
+    C["<b>Controller</b><br/>Que requisição chegou e o que eu respondo?<br/><i>conhece HTTP, não conhece SQL</i>"]
+    S["<b>Service</b><br/>Isso é permitido pelas regras da escola?<br/><i>conhece as regras, não conhece HTTP nem SQL</i>"]
+    R["<b>Repository</b><br/>Como busco e gravo isso no banco?<br/><i>conhece SQL, não conhece as regras</i>"]
+    C --> S --> R --> DB[(MySQL)]
+```
+
+??? question "Explique antes de mudar"
+    1. Abra `services/aluno_service.py`. Quem chama o `AlunoService`? Se ninguém chama, por que a pasta `services/` foi criada? O que você esperava que ela fizesse?
+    2. Hoje a regra "senha mínima" está dentro do controller. Se amanhã o aluno puder trocar a própria senha por outra rota, em quantos lugares você precisa repetir essa regra?
 
 ## Onde está no código
 
@@ -113,7 +146,60 @@ Para comparar o tamanho do controller:
 | `datetime.utcnow()` | `datetime.now(timezone.utc)` |
 | `class Config: from_attributes = True` | `model_config = ConfigDict(from_attributes=True)` |
 
-**6. Não engula erros.** Em [`main.py:59-60`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L59-L60), se o banco não conecta, a API sobe quebrada e só imprime um aviso. Deixe o erro aparecer e use o módulo `logging` em vez de `print`.
+**6. Falhe alto.** Veja a seção a seguir.
+
+## Falhe alto
+
+Em vários pontos do Edmusys, quando um dado não vem ou vem errado, o código **inventa um valor** e segue em frente. A intenção é boa (não deixar a tela quebrar), mas o efeito é pior: o erro some, o dado errado vai para o banco, e ninguém descobre até ser tarde.
+
+| Onde | O que acontece quando falta o dado |
+|---|---|
+| [`aluno_controller.py:41`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L39-L42) | Data de nascimento vira 01/01/2000 |
+| [`professor_controller.py:41`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/professor_controller.py#L39-L42) | Data de nascimento vira 01/01/**1990** (a cópia ficou diferente!) |
+| [`aluno_controller.py:97`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L97) | Senha vira `12345678` (veja a [etapa 3](03-seguranca.md#34-senha-padrao-silenciosa)) |
+| [`aluno_controller.py:29`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L29) | Plano vira `"1"` |
+| [`agendamento_controller.py:45`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/agendamento_controller.py#L44-L46) | Horário vira 09:00 |
+| [`agendamento_controller.py:96`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/agendamento_controller.py#L96) | Instrumento vira `"Aula"` |
+| [`main.py:59-60`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/main.py#L59-L60) | Banco fora do ar vira um `print`, e a API sobe quebrada |
+
+Imagine o admin esquecendo a data de nascimento de um aluno de 12 anos. O sistema grava 2000, o aluno aparece como adulto, e nada avisa. Se o sistema tivesse **recusado** o cadastro com "Informe a data de nascimento", o admin corrigia na hora.
+
+A regra é: **dado obrigatório que não veio é erro, não padrão.** Use valor padrão só quando ele faz sentido para o negócio (o plano padrão da escola, por exemplo), e escreva essa decisão nos requisitos.
+
+=== ":material-close-circle: Antes"
+
+    ```python
+    class AlunoPayload(BaseModel):
+        dataNascimento: Optional[str] = None  # (1)!
+        plano: Union[str, int] = "1"
+
+    def _parse_data(valor: Optional[str]) -> date:
+        if not valor:
+            return date(2000, 1, 1)  # (2)!
+        return datetime.strptime(valor[:10], "%Y-%m-%d").date()
+    ```
+
+    1. Opcional, então o Pydantic aceita sem a data.
+    2. E aqui o código esconde que ela não veio.
+
+=== ":material-check-circle: Depois"
+
+    ```python
+    from datetime import date
+    from typing import Literal
+
+    from pydantic import BaseModel
+
+
+    class AlunoCreate(BaseModel):
+        data_nascimento: date  # (1)!
+        plano: Literal[1, 2, 3]  # (2)!
+    ```
+
+    1. Obrigatório e já convertido para `date`. Se faltar ou vier inválido, o FastAPI responde **422** dizendo qual campo está errado, e o `_parse_data` deixa de existir.
+    2. Só aceita os planos que existem. Um `plano: 7` é recusado antes de chegar ao seu código. Atenção: o texto `"2"` também é recusado, então o frontend precisa enviar o número `2`.
+
+No startup, o mesmo princípio: se o banco não conecta, deixe a exceção subir, para o servidor nem iniciar. Para registrar o que aconteceu, use o módulo [`logging`](https://docs.python.org/pt-br/3/howto/logging.html) em vez de `print`.
 
 ## Teste seus conhecimentos
 
@@ -149,3 +235,4 @@ Marque cada item quando terminar. O progresso fica salvo neste navegador.
 - [ ] Regras de negócio nos services, com testes
 - [ ] Um nome por campo, `response_model` em todas as rotas
 - [ ] Sem avisos de depreciação ao rodar
+- [ ] Nenhum valor inventado: dado obrigatório que falta gera erro 400 ou 422
