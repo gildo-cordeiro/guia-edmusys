@@ -5,9 +5,27 @@
 
     <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 3</span>
 
-## :material-youtube: Assista
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
 
-Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as abas para trocar de vídeo.
+- Montar telas inteiras com template strings e `innerHTML`.
+- `fetch` com `async/await` e `Promise.all`.
+- Escrever um `escapeHtml` e um `apiRequest` que trata o 401 (no painel do admin).
+- Tema escuro salvo no `localStorage`.
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- Levar o que você já escreveu no admin para os **três** painéis.
+- Dividir o código em **módulos ES** (`import` e `export`).
+- Usar o banco como **única fonte de verdade**.
+</div>
+</div>
+
+## :material-youtube: Assista (revisão opcional)
+
+Você já manipula o DOM em mais de 2.700 linhas de JavaScript, então estas aulas do Gustavo Guanabara (Curso em Vídeo) são para **consulta rápida**, se algum conceito ficar confuso. Se estiver tudo claro, pode pular.
 
 === "JavaScript #09: Introdução ao DOM"
 
@@ -26,9 +44,13 @@ Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as 
 
 O frontend é o que o usuário vê, mas não é onde a segurança mora. Aqui o objetivo é que a interface seja **segura** (não executa código de terceiros), **fiel** (mostra o que está no banco) e **fácil de manter** (arquivos pequenos, cada um com um papel).
 
+??? question "Explique antes de mudar"
+    1. Por que o painel do admin usa `escapeHtml` e os portais do aluno e do professor não? O que aparece na tela se um aluno se chamar `<b>Ana</b>`?
+    2. O admin marca um aluno como "pago" no computador dele. O que o aluno vê ao abrir o portal no celular? Por quê?
+
 ## 7.1 XSS nos portais
 
-O painel do admin usa `escapeHtml` antes de colocar nomes no HTML, o que é ótimo. Os portais do aluno e do professor não usam, e montam HTML com dados vindos do banco via `innerHTML`.
+O painel do admin usa [`escapeHtml`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/script.js#L131) antes de colocar nomes no HTML, o que é ótimo: você já conhece a solução. Os portais do aluno e do professor não usam, e montam HTML com dados vindos do banco via `innerHTML`.
 
 Se alguém cadastrar um nome como `<img src=x onerror="alert(1)">`, esse código roda no navegador de quem abrir a página. Isso se chama [XSS](https://developer.mozilla.org/pt-BR/docs/Glossary/Cross-site_scripting), e com o token no `localStorage` um script desses consegue roubar a sessão.
 
@@ -93,7 +115,46 @@ js/
 <script type="module" src="js/admin.js"></script>
 ```
 
-Um `api.js` central também resolve num lugar só o caso de token expirado (resposta 401 → volta para o login).
+Você não precisa escrever o `api.js` do zero: ele já existe dentro do `script.js`. A função [`apiRequest`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/script.js#L47-L70) coloca o token, trata o 401 e transforma erro da API em exceção. O problema é que ela está presa dentro do painel do admin, e os portais repetem a busca à mão, sem ela ([`portal_aluno.js:56`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/portal_aluno.js#L56-L100), [`portal_professor.js:74`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/portal_professor.js#L74-L120)).
+
+**O que fazer:** mova a função para um módulo e importe nos três painéis.
+
+```javascript
+// js/api.js
+export async function apiRequest(url, options = {}) {  // (1)!
+  const token = localStorage.getItem("edmusys_token");
+  const resp = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+
+  if (resp.status === 401) {
+    localStorage.removeItem("edmusys_token");
+    window.location.replace("landing_page_edmusys.html");
+    throw new Error("Sessão expirada.");
+  }
+  if (resp.status === 204) return null;
+
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.detail || "Erro ao processar solicitação no servidor.");
+  return data;
+}
+```
+
+1. É a sua função, só com `export` na frente. Quem precisar dela faz `import`.
+
+```javascript
+// js/portal_aluno.js
+import { apiRequest } from "./api.js";
+
+const aluno = await apiRequest("/api/alunos/me");  // (1)!
+```
+
+1. Com o endpoint `/me` da [etapa 3](03-seguranca.md#32-o-aluno-baixa-a-lista-de-todos), o portal pede só os dados do próprio aluno.
 
 ## 7.4 A proteção de página é só visual
 
@@ -130,5 +191,6 @@ Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Todo dado do banco escapado antes de ir para `innerHTML`
 - [ ] `localStorage` só com token e preferências
-- [ ] Chamadas à API centralizadas em `api.js`
+- [ ] Chamadas à API centralizadas em `api.js`, usadas pelos três painéis
+- [ ] `escapeHtml` compartilhado e usado também nos portais
 - [ ] `script.js` dividido em módulos
