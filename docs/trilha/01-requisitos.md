@@ -5,20 +5,6 @@
 
     <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Ler o Documento de Requisitos v1.3 e a Especificação v1.1</span>
 
-## :material-youtube: Assista
-
-Uma aula do Curso em Vídeo para acompanhar esta etapa.
-
-=== "POO #07a: Relacionamento entre classes"
-
-    <div class="ed-video" style="position:relative;width:100%;aspect-ratio:16/9"><iframe width="1280" height="720" style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/GLHbxDU9iBA" title="POO #07a: Relacionamento entre classes" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-
-    Aula do Gustavo Guanabara (Curso em Vídeo) sobre como classes se relacionam, base para ler e desenhar o diagrama de classes da seção 1.7. [Abrir no YouTube](https://www.youtube.com/watch?v=GLHbxDU9iBA){ target=_blank }
-
-!!! note "Sobre os vídeos desta etapa"
-    O Curso em Vídeo não tem aula sobre levantamento e escrita de requisitos. Esta aula cobre só a parte de relacionamento entre classes. Para o resto, use as referências da página [Referências](../referencias.md).
-
-
 ## Por que começar por aqui
 
 Código bom implementando o requisito errado continua errado. Antes de mexer no sistema, vale garantir que o **Documento de Requisitos (v1.3)** e a **Especificação (v1.1)** dizem exatamente o que a escola precisa, sem contradições. Tudo o que vem depois (banco, testes, camadas) usa esses documentos como referência.
