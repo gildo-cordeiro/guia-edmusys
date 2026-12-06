@@ -3,7 +3,22 @@
 !!! abstract "Nesta página"
     Você vai entender o que é um framework, a diferença para uma biblioteca, como trabalhar com um sem brigar com ele e quais o Edmusys usa (e deveria usar).
 
-    <span class="ed-badge">Leitura: 20 min</span> <span class="ed-badge">Melhor momento: antes da etapa 3</span>
+    <span class="ed-badge">Leitura: 15 min</span> <span class="ed-badge">Melhor momento: antes da etapa 3</span>
+
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
+
+- Usar FastAPI, Pydantic e SQLAlchemy no dia a dia: o Edmusys roda em cima deles.
+- Pedir coisas ao framework com `Depends`.
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- Perceber quando você está escrevendo à mão o que o framework já faz.
+- `alias`, tipos do Pydantic e `response_model` no lugar de código manual.
+</div>
+</div>
 
 ## :material-youtube: Assista
 
@@ -61,34 +76,6 @@ sequenceDiagram
 
 Repare: o framework chama o seu código, e o seu código chama a biblioteca.
 
-=== ":material-toolbox-outline: Biblioteca"
-
-    ```python
-    from passlib.context import CryptContext
-
-    contexto = CryptContext(schemes=["bcrypt"])
-
-    hash_da_senha = contexto.hash("minha-senha")  # (1)!
-    ```
-
-    1. Você decide a hora e chama. Se apagar esta linha, nada acontece sozinho.
-
-=== ":material-home-city-outline: Framework"
-
-    ```python
-    from fastapi import FastAPI
-
-    app = FastAPI()
-
-    @app.get("/ping")  # (1)!
-    def ping():  # (2)!
-        return {"ok": True}  # (3)!
-    ```
-
-    1. Você só **declara**: "quando chegar um GET em /ping, use esta função".
-    2. Você nunca chama `ping()`. O FastAPI chama quando a requisição chega.
-    3. Você devolve um dicionário, e o framework transforma em JSON, coloca o status 200 e os cabeçalhos.
-
 ## O que um framework dá, e o que cobra
 
 <div class="grid cards ed-2col" markdown>
@@ -123,6 +110,22 @@ Repare: o framework chama o seu código, e o seu código chama a biblioteca.
 
 !!! warning "Sinal de que você está brigando com o framework"
     Se você precisa de muito código para fazer algo comum, provavelmente existe um recurso pronto que você ainda não conhece. Procure na documentação antes de continuar.
+
+### Onde o Edmusys escreve à mão o que o framework já faz
+
+Você já usa bem o básico dos três frameworks. O próximo degrau é perceber estes pontos, que o código atual faz manualmente:
+
+| Hoje, à mão | O framework já faz | Onde aprender |
+|---|---|---|
+| `if role != "admin"` repetido em cada rota | `Depends(exigir_admin)` ou `dependencies=[...]` no router | [FastAPI, abaixo](#fastapi-deixe-as-dependencias-trabalharem) |
+| Dois nomes por campo e `dados.x or dados.y` | `Field(alias=...)` | [Pydantic, abaixo](#pydantic-um-modelo-nao-dois-jeitos-de-escrever) |
+| `_parse_data` convertendo texto em data | Campo com tipo `date` | [Pydantic, abaixo](#pydantic-um-modelo-nao-dois-jeitos-de-escrever) |
+| `_serializar_aluno` montando o dicionário de resposta | `response_model` | [Resposta, abaixo](#fastapi-response_model-no-lugar-do-dicionario-montado-a-mao) |
+| `Base.metadata.create_all` a cada startup | Migrações com Alembic | [Etapa 5](../trilha/05-modelagem.md) |
+
+??? question "Explique antes de mudar"
+    1. Por que o [`AlunoPayload`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L17-L30) aceita `dataNascimento` **e** `data_nascimento`? De qual tela vem cada um?
+    2. O [`_serializar_aluno`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L45-L65) devolve `"pago": False` para todo aluno. De onde vem, então, o status de pagamento que aparece na tela?
 
 ## Os frameworks e bibliotecas do Edmusys
 
@@ -225,6 +228,59 @@ O [`AlunoPayload`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys
     2. Valida o formato do e-mail sozinho. Precisa do extra: `uv add "pydantic[email]"`.
     3. Já converte o texto `"2008-05-17"` em `date`. Se vier inválido, o FastAPI devolve 422 com a explicação.
 
+### FastAPI: `response_model` no lugar do dicionário montado à mão
+
+O [`_serializar_aluno`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L45-L65) monta a resposta campo por campo, e devolve vários deles duas vezes (`id` e `id_aluno`, `data_nascimento` e `dataNascimento`). Também devolve o **CPF** em toda listagem. O FastAPI faz isso por você: declare o formato da resposta e devolva o próprio modelo do banco.
+
+=== ":material-close-circle: Antes"
+
+    ```python
+    def _serializar_aluno(al: AlunoModel) -> dict:
+        nasc_str = al.data_nascimento.isoformat() if al.data_nascimento else ""
+        return {
+            "id": al.id_aluno,
+            "id_aluno": al.id_aluno,
+            "nome": al.nome,
+            "cpf": al.cpf,  # (1)!
+            "data_nascimento": nasc_str,
+            "dataNascimento": nasc_str,
+            # ... mais 9 campos
+        }
+    ```
+
+    1. Tudo o que estiver aqui vai para o navegador, inclusive o que a tela nem usa.
+
+=== ":material-check-circle: Depois"
+
+    ```python
+    from datetime import date
+    from pydantic import BaseModel, ConfigDict
+
+    class AlunoResponse(BaseModel):
+        model_config = ConfigDict(from_attributes=True)  # (1)!
+
+        id_aluno: int
+        nome: str
+        email: str
+        instrumento: str
+        data_nascimento: date
+        plano: str
+
+
+    @router.get("", response_model=list[AlunoResponse])  # (2)!
+    def listar_alunos(
+        db: Session = Depends(get_db),
+        _: dict = Depends(exigir_admin),
+    ):
+        return db.query(AlunoModel).all()  # (3)!
+    ```
+
+    1. Deixa o Pydantic ler os atributos direto do objeto do SQLAlchemy.
+    2. Declara o formato da resposta. Ele aparece documentado em `/docs`.
+    3. Você devolve os modelos do banco, e o FastAPI envia **só os campos declarados**. O CPF e o hash da senha ficam de fora, mesmo que alguém esqueça.
+
+Veja [Response Model](https://fastapi.tiangolo.com/tutorial/response-model/) na documentação do FastAPI.
+
 ### SQLAlchemy: o banco como classes
 
 O ORM (*Object-Relational Mapper*) deixa você trabalhar com objetos em vez de escrever SQL. A linha `db.query(AlunoModel).all()` vira um `SELECT * FROM aluno`. O Edmusys usa o estilo antigo (`Column(...)`), que ainda funciona. Quando mexer nos modelos na [etapa 5](../trilha/05-modelagem.md), prefira o estilo do SQLAlchemy 2.0, que o editor entende melhor:
@@ -269,9 +325,9 @@ O frontend é HTML, CSS e JavaScript puro, e **isso está certo para o tamanho d
 Clique na alternativa que você acha correta. A explicação aparece logo depois.
 
 <div class="ed-quiz" data-correta="1">
-<p class="ed-quiz__pergunta">Qual é a principal diferença entre biblioteca e framework?</p>
-<div class="ed-quiz__opcoes"><button type="button">Framework é pago e biblioteca é grátis.</button><button type="button">Você chama a biblioteca; o framework chama o seu código.</button><button type="button">Biblioteca é só para frontend.</button><button type="button">Não há diferença, são sinônimos.</button></div>
-<p class="ed-quiz__explicacao">💡 Isso é a inversão de controle: com framework, quem comanda o fluxo é ele, e você preenche as partes.</p>
+<p class="ed-quiz__pergunta">Uma rota tem <code>response_model=list[AlunoResponse]</code> e devolve <code>db.query(AlunoModel).all()</code>. O <code>AlunoResponse</code> não declara <code>cpf</code>. O que acontece com o CPF?</p>
+<div class="ed-quiz__opcoes"><button type="button">Vai para o navegador, porque está no modelo do banco.</button><button type="button">Não é enviado: o FastAPI só envia os campos declarados no <code>response_model</code>.</button><button type="button">A rota dá erro 500 porque falta um campo.</button><button type="button">Vai para o navegador, mas criptografado.</button></div>
+<p class="ed-quiz__explicacao">💡 O <code>response_model</code> funciona como um filtro de saída. Além de documentar a resposta, ele impede que um campo sensível vaze por esquecimento.</p>
 <button type="button" class="ed-quiz__refazer">Tentar de novo</button>
 </div>
 
@@ -294,6 +350,7 @@ Clique na alternativa que você acha correta. A explicação aparece logo depois
 Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Consigo explicar a diferença entre biblioteca e framework com um exemplo do Edmusys
+- [ ] Sei apontar três lugares do Edmusys que fazem à mão o que o framework já faz
 - [ ] Sei dizer o que FastAPI, Pydantic e SQLAlchemy fazem no projeto
 - [ ] Fiz o exercício do `main.py`
 - [ ] Li a parte de Dependências do tutorial do FastAPI
