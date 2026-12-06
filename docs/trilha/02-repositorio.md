@@ -1,9 +1,27 @@
 # 2. Arrumando o repositório
 
 !!! abstract "Nesta etapa"
-    Você vai aprender a deixar o projeto fácil de instalar e entender: gerenciador de dependências, README, .gitignore e commits com um assunto só.
+    Você vai sair do site do GitHub para o Git no terminal, trabalhar com branch e Pull Request e deixar o projeto fácil de instalar: gerenciador de dependências, README e .gitignore.
 
     <span class="ed-badge">Esforço: Pequeno</span> <span class="ed-badge">Antes: Etapa 1</span>
+
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
+
+- Criar o repositório e enviar arquivos pelo site do GitHub.
+- Fazer commits pequenos e frequentes (isso é ótimo, continue).
+- Instalar bibliotecas com `pip install`.
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- Usar o Git **no terminal**: clone, commit, push.
+- Trabalhar numa **branch** e entregar por **Pull Request**.
+- Registrar as dependências com o **uv**.
+- `.gitignore` e `README.md`.
+</div>
+</div>
 
 ## :material-youtube: Assista
 
@@ -32,6 +50,100 @@ O repositório é a porta de entrada do projeto. Quem chega (um colega, um recru
 - Não há `.gitignore`, e arquivos `__pycache__/*.pyc` foram commitados.
 - Arquivos binários na raiz: `src.7z` e um PNG de 1,6 MB.
 - Dois scripts SQL diferentes (`edmusys.sql` e `edmusys DB atual.sql`).
+- Todos os commits foram feitos pelo site do GitHub, direto na `main`. Nenhuma branch, nenhum Pull Request, e 19 commits se chamam "Add files via upload" ([veja o histórico](https://github.com/ls2075662-bit/Edmusys/commits/16a38db)).
+
+??? question "Explique antes de mudar"
+    Responda para você mesmo (ou para o seu mentor) antes de seguir:
+
+    1. O arquivo `EdMusys/app/__pycache__/main.cpython-313.pyc` está no repositório. Você o criou de propósito? Quem criou, e por que ele acabou no GitHub?
+    2. Um colega clonou o projeto hoje. Como ele descobre quais bibliotecas instalar, e em qual versão, sem perguntar para você?
+
+## Do site do GitHub para o terminal
+
+Editar e enviar arquivos pelo site funciona para começar, mas tem três limites que já aparecem no Edmusys:
+
+- **Você commita sem rodar.** O site não executa o projeto. A mudança vai para a `main` sem você ter testado na sua máquina.
+- **O upload leva tudo junto.** Ao arrastar uma pasta, vão junto o `__pycache__`, o `.7z` e o que mais estiver nela. No terminal, o `.gitignore` filtra isso sozinho.
+- **Tudo cai direto na `main`.** Ninguém revisa antes, e se algo quebrar, quebra para todo mundo.
+
+O Git no terminal resolve os três. A ideia é a mesma que você já usa no site, só que em passos separados:
+
+```mermaid
+flowchart LR
+    W["📝 Sua pasta<br/>(arquivos editados)"] -- "git add" --> S["📦 Área de preparação<br/>(o que vai no commit)"]
+    S -- "git commit" --> L["💾 Repositório local<br/>(histórico na sua máquina)"]
+    L -- "git push" --> G["☁️ GitHub"]
+    G -- "git pull" --> W
+```
+
+### O que você faz no site, e o equivalente no terminal
+
+| No site do GitHub você... | No terminal |
+|---|---|
+| Baixa o projeto (botão **Code → Download ZIP**) | `git clone URL` (baixa **com** o histórico) |
+| Vê o que mudou antes de salvar | `git status` e `git diff` |
+| Clica em **Commit changes** | `git add arquivo` e depois `git commit -m "mensagem"` |
+| Usa **Add files via upload** | `git add pasta/` (o `.gitignore` filtra o lixo) |
+| Abre a aba **Commits** | `git log --oneline` |
+| Cria uma branch no seletor de branches | `git switch -c nome-da-branch` |
+| Pega o que o colega enviou | `git pull` |
+
+### Passo a passo: sua primeira entrega por Pull Request
+
+**1. Configure seu nome e e-mail** (só uma vez por computador):
+
+```bash
+git config --global user.name "Seu Nome"
+git config --global user.email "seu-email@exemplo.com"  # (1)!
+```
+
+1. Use o mesmo e-mail da sua conta do GitHub, para os commits aparecerem no seu perfil.
+
+**2. Clone o repositório** e entre na pasta:
+
+```bash
+git clone https://github.com/ls2075662-bit/Edmusys.git
+cd Edmusys
+```
+
+**3. Crie uma branch para a etapa.** Uma **branch** é uma linha de trabalho paralela: você mexe à vontade sem tocar na `main`.
+
+```bash
+git switch -c etapa-2-repositorio
+```
+
+**4. Trabalhe, confira e commite.** Por exemplo, depois de criar o `.gitignore`:
+
+```bash
+git status                     # (1)!
+git add .gitignore
+git commit -m "Adiciona .gitignore"
+```
+
+1. Mostra o que mudou e o que ainda não foi adicionado. Leia antes de cada commit.
+
+**5. Envie a branch para o GitHub:**
+
+```bash
+git push -u origin etapa-2-repositorio  # (1)!
+```
+
+1. O `-u` liga a sua branch local à do GitHub. Nos próximos envios dessa branch, basta `git push`.
+
+**6. Abra o Pull Request.** No site, aparece o botão **Compare & pull request**. Um **Pull Request** (PR) é um pedido para juntar a sua branch na `main`. Escreva o que mudou e por quê. Seu colega ou mentor revisa, comenta, e só depois a branch entra na `main`.
+
+```mermaid
+flowchart LR
+    M1["main"] --> B1["branch etapa-2<br/>commit 1"] --> B2["commit 2"] --> PR{"Pull Request<br/>revisão"}
+    PR -- "aprovado" --> M2["main atualizada"]
+    PR -- "pedido de ajuste" --> B2
+```
+
+!!! tip "Dica"
+    Ao commitar pelo site, o GitHub preenche a mensagem sozinho ("Update portal_aluno.js", "Add files via upload"). No terminal, você escreve. Aproveite para dizer **o que** mudou.
+
+!!! warning "Para não se perder"
+    Antes de começar o trabalho do dia, rode `git pull` na branch. Se seu colega também mexe no projeto, isso evita conflitos maiores depois.
 
 ## Gerenciador de dependências
 
@@ -131,11 +243,11 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 **2. Inicie o projeto** na raiz do repositório:
 
 ```bash
-uv init --bare --name edmusys  # (1)!
-uv python pin 3.12             # (2)!
+uv init --bare --name edmusys --python 3.12  # (1)!
+uv python pin 3.12                           # (2)!
 ```
 
-1. `--bare` cria só o `pyproject.toml`, sem arquivos de exemplo.
+1. `--bare` cria só o `pyproject.toml`, sem arquivos de exemplo. O `--python 3.12` grava `requires-python = ">=3.12"`. Sem ele, o uv usa a versão instalada na sua máquina (por exemplo 3.13), e o comando seguinte recusa fixar a 3.12.
 2. Grava a versão do Python em `.python-version`. Se ela não estiver instalada, o uv baixa sozinho.
 
 **3. Adicione as dependências diretas:**
@@ -293,12 +405,12 @@ Sistema de gestão para escolas de música (FastAPI + MySQL).
 === ":material-close-circle: Antes"
 
     ```text
-    f4d74ff Update print statement from 'Hello' to 'Goodbye'
-    ff9c13b Enhance theming and dark mode styles in CSS
-    16a38db Initialize 'edmusys' database and create tables
+    d650a48 Add files via upload
+    31bceb6 Add versioning to CSS and JS file links
+    1f2e184 Add versioning to CSS and JS file links
     ```
 
-    Mensagens genéricas, e às vezes um commit mistura CSS, banco e JavaScript.
+    Seus commits já são pequenos, o que é ótimo. O problema é a mensagem: "Add files via upload" não diz o que entrou, e duas mensagens iguais não deixam saber o que mudou entre uma e outra.
 
 === ":material-check-circle: Depois"
 
@@ -335,9 +447,9 @@ Clique na alternativa que você acha correta. A explicação aparece logo depois
 </div>
 
 <div class="ed-quiz" data-correta="2">
-<p class="ed-quiz__pergunta">Qual mensagem de commit segue as boas práticas?</p>
-<div class="ed-quiz__opcoes"><button type="button">Ajustes</button><button type="button">Corrige login e muda CSS e adiciona tabela</button><button type="button">Exige token de admin para listar alunos</button><button type="button">update</button></div>
-<p class="ed-quiz__explicacao">💡 Imperativo, um assunto só e diz o que o commit faz.</p>
+<p class="ed-quiz__pergunta">Você quer proteger a listagem de alunos sem arriscar a <code>main</code>. Qual é a sequência certa?</p>
+<div class="ed-quiz__opcoes"><button type="button">Editar o arquivo pelo site do GitHub e clicar em Commit changes na main.</button><button type="button">Editar no computador e enviar a pasta inteira com Add files via upload.</button><button type="button"><code>git switch -c protege-alunos</code>, editar, <code>git add</code>, <code>git commit</code>, <code>git push -u origin protege-alunos</code> e abrir um Pull Request.</button><button type="button"><code>git commit</code> direto na main e depois <code>git pull</code>.</button></div>
+<p class="ed-quiz__explicacao">💡 A branch isola o trabalho, o commit guarda cada passo, o push envia a branch e o Pull Request deixa alguém revisar antes de entrar na main.</p>
 <button type="button" class="ed-quiz__refazer">Tentar de novo</button>
 </div>
 
@@ -345,6 +457,8 @@ Clique na alternativa que você acha correta. A explicação aparece logo depois
 
 Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
+- [ ] Repositório clonado, com pelo menos um commit feito pelo terminal
+- [ ] Esta etapa entregue numa branch, com Pull Request revisado
 - [ ] Consigo explicar ambiente virtual, manifesto, lockfile e dependência transitiva
 - [ ] `pyproject.toml` e `uv.lock` no Git, com `bcrypt<5` fixado
 - [ ] `.venv/` apagada e recriada com `uv sync`, e o projeto rodou
