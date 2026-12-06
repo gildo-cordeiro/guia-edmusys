@@ -92,6 +92,9 @@ flowchart LR
 
 </div>
 
+!!! tip "Nunca criou uma branch pelo terminal?"
+    Sem problema: a [etapa 2](02-repositorio.md#do-site-do-github-para-o-terminal) tem o passo a passo completo, do `git clone` ao Pull Request. Os documentos da etapa 1 você entrega como preferir; a partir da etapa 2, tudo vai por branch e PR.
+
 !!! info "Etapa 1 é nos documentos"
     Na etapa 1 o trabalho é no Documento de Requisitos e na Especificação, não no código. Revise com o professor orientador antes de seguir.
 

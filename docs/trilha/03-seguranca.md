@@ -5,6 +5,24 @@
 
     <span class="ed-badge">Esforço: Médio</span> <span class="ed-badge">Antes: Etapa 2</span>
 
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
+
+- Login com JWT e senha com hash bcrypt.
+- Ler o usuário do token com `Depends(obter_usuario_logado)`.
+- Bloquear quem não é admin nas rotas de escrita (403).
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- Proteger **todas** as rotas, inclusive as de leitura, sem depender de lembrar.
+- Cada usuário ver só os **próprios** dados (`/me`).
+- Tirar segredos do código com variáveis de ambiente.
+- Recusar dados inválidos em vez de trocar por um padrão.
+</div>
+</div>
+
 ## Por que importa
 
 O sistema guarda CPF, e-mail, telefone e data de nascimento de alunos, muitos deles menores de idade. No Brasil isso é protegido pela [LGPD](https://www.gov.br/anpd/pt-br). Segurança não é um recurso extra para depois: é parte de o sistema funcionar.
@@ -15,11 +33,11 @@ Dois conceitos que vão guiar esta etapa:
 
 -   :material-card-account-details:{ .lg .middle } **Autenticação**
 
-    *Quem é você?* O login confere a senha e entrega um token. O Edmusys já faz isso bem.
+    *Quem é você?* Você já faz isso: o [`obter_usuario_logado`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/core/deps.py#L7-L15) valida o token e devolve quem está logado.
 
 -   :material-shield-lock:{ .lg .middle } **Autorização**
 
-    *O que você pode ver e fazer?* O aluno vê só os próprios dados, o admin vê todos. É aqui que estão as falhas.
+    *O que você pode ver e fazer?* Você também já faz: o [`if role != "admin"`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L80-L84) do cadastro. O problema é que ele **não está em todas as rotas**.
 
 </div>
 
@@ -44,8 +62,34 @@ sequenceDiagram
 - [`professor_controller.py:67-70`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/professor_controller.py#L67-L70)
 - [`agendamento_controller.py:67-70`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/agendamento_controller.py#L67-L70)
 
+Repare que, no **mesmo arquivo**, a rota de cadastro está protegida e a de listagem não:
+
+```python
+@router.get("")
+def listar_alunos(db: Session = Depends(get_db)):          # (1)!
+    ...
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def cadastrar_aluno(
+    dados: AlunoPayload,
+    db: Session = Depends(get_db),
+    usuario_atual: dict = Depends(obter_usuario_logado),  # (2)!
+):
+    if usuario_atual.get("role") != "admin":
+        raise HTTPException(status_code=403, ...)
+```
+
+1. Sem nenhuma dependência de usuário: qualquer pessoa na rede recebe a lista.
+2. Aqui você lembrou. A regra estava certa, só não foi aplicada em todo lugar.
+
+Ou seja: você sabe **como** proteger uma rota. O que falta é um jeito de proteger que não dependa de lembrar, rota por rota.
+
 !!! example "Teste você mesmo"
     Com o servidor rodando, abra uma aba anônima e acesse <http://127.0.0.1:8080/api/alunos>.
+
+??? question "Explique antes de mudar"
+    1. Por que `cadastrar_aluno` recebe `usuario_atual` e `listar_alunos` não? Foi uma decisão ou um esquecimento? Que pergunta você poderia ter feito para perceber?
+    2. O que exatamente a `SECRET_KEY` de `security.py` protege? Se alguém souber o valor dela, o que consegue fazer?
 
 **O que fazer:** só o admin lista todos. Crie uma dependência reutilizável:
 
@@ -83,6 +127,18 @@ E use na rota:
     ```
 
     1. Sem token, o FastAPI responde 401. Com token que não é de admin, `exigir_admin` responde 403.
+
+**Para não depender de lembrar:** o `APIRouter` aceita dependências que valem para **todas** as rotas dele. Exija login no roteador inteiro, e o admin só onde precisa:
+
+```python
+router = APIRouter(
+    prefix="/api/alunos",
+    tags=["Alunos"],
+    dependencies=[Depends(obter_usuario_logado)],  # (1)!
+)
+```
+
+1. Toda rota deste arquivo passa a exigir token, inclusive as que você criar depois. Esquecer vira impossível. Veja [Dependencies in path operation decorators](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/) e [Bigger Applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/) na documentação.
 
 ## 3.2 O aluno baixa a lista de todos
 
@@ -168,6 +224,8 @@ Se a senha vier vazia ou curta, o sistema troca por `12345678` sem avisar ningu�
 
     Quem cadastrou recebe o erro na hora e corrige.
 
+Esse é um hábito que aparece em outros lugares do Edmusys: quando o dado não vem, o código inventa um valor e segue em frente. A [etapa 6](06-camadas.md#falhe-alto) junta todos esses casos.
+
 **O que fazer:** rejeite a entrada com erro 400 e use a mesma regra para todos. Melhor ainda, valide no schema Pydantic:
 
 ```python
@@ -214,6 +272,7 @@ Clique na alternativa que você acha correta. A explicação aparece logo depois
 Marque cada item quando terminar. O progresso fica salvo neste navegador.
 
 - [ ] Nenhuma rota devolve dados pessoais sem token
+- [ ] Login exigido no roteador inteiro (`dependencies=[...]`), não rota por rota
 - [ ] Aluno e professor só acessam os próprios dados, via `/me`
 - [ ] `SECRET_KEY` e URL do banco vêm do `.env`
 - [ ] Senha inválida gera erro 400, com a mesma regra para todos os perfis

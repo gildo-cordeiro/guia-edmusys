@@ -15,29 +15,54 @@ Uma trilha prática para levar o EdMusys do protótipo a um sistema sólido, um 
 
 </div>
 
-## O que já está bom
+## O que você já domina
 
-O projeto já tem uma base boa. Antes de olhar o que melhorar, vale reconhecer:
+O código do Edmusys mostra que você já passou do básico em várias frentes. Cada cartão aponta o trecho que prova isso. A trilha **não volta** nesses assuntos: ela parte deles.
 
-<div class="grid cards ed-2col" markdown>
+<div class="grid cards ed-3col" markdown>
+
+-   :material-api:{ .lg .middle } **Rotas com FastAPI**
+
+    `APIRouter`, `Depends`, `HTTPException` e status HTTP certos (201, 204, 400, 403, 404).
+    [Ver em `aluno_controller.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L74-L114)
 
 -   :material-shield-key:{ .lg .middle } **Login com JWT e bcrypt**
 
-    As senhas são guardadas com hash, e a API usa token para identificar o usuário.
+    Senha guardada com hash, token assinado e uma dependência que lê o usuário logado.
+    [Ver em `security.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/core/security.py#L13-L30) e [`deps.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/core/deps.py#L7-L15)
+
+-   :material-account-lock:{ .lg .middle } **Checagem de papel**
+
+    Cadastrar, editar e excluir só funcionam para admin. Você já faz **autorização**.
+    [Ver a checagem](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/controller/aluno_controller.py#L80-L84)
+
+-   :material-database:{ .lg .middle } **Banco com SQLAlchemy**
+
+    Modelos com chave primária, `unique`, `nullable` e chaves estrangeiras com `ondelete`.
+    [Ver em `db_models.py`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/models/db_models.py#L58-L71)
+
+-   :material-language-javascript:{ .lg .middle } **JavaScript assíncrono**
+
+    `fetch` com `async/await`, `Promise.all` e uma função `apiRequest` que já trata o 401.
+    [Ver em `script.js`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/view/js/script.js#L47-L70)
 
 -   :material-account-star:{ .lg .middle } **Primeiro administrador**
 
-    O fluxo do "Sistema Virgem" é uma solução bem pensada para a primeira instalação.
-
--   :material-file-document-check:{ .lg .middle } **Documentação de requisitos**
-
-    RF, RNF, regras de negócio, casos de uso e diagramas UML, acima da média para APOO.
-
--   :material-content-duplicate:{ .lg .middle } **Checagem de duplicados**
-
-    E-mail e CPF repetidos são barrados no cadastro, com e sem pontuação.
+    O fluxo do "Sistema Virgem" resolve bem a primeira instalação, e a documentação de requisitos está acima da média para APOO.
 
 </div>
+
+## Onde está o próximo degrau
+
+O mesmo código mostra cinco hábitos que a trilha vai trabalhar. Nenhum deles é falta de conhecimento básico: são os passos que separam um protótipo de um sistema.
+
+| O que o código mostra | Próximo degrau | Etapa |
+|---|---|---|
+| Os commits são feitos pelo site do GitHub, direto na `main` | Git no terminal, branches e Pull Requests | [2](trilha/02-repositorio.md) |
+| As rotas de escrita checam o papel, mas as de leitura ficaram abertas | Proteger **todas** as rotas, de forma consistente | [3](trilha/03-seguranca.md) |
+| Nenhum teste automatizado | Escrever o primeiro teste, depois testar a API | [4](trilha/04-testes.md) |
+| Valores padrão escondidos (senha `12345678`, data `2000-01-01`, hora `09:00`) | Falhar alto: recusar o dado errado com uma mensagem clara | [3](trilha/03-seguranca.md) e [6](trilha/06-camadas.md) |
+| Pastas `services/` e `repositories/` criadas, mas nenhuma rota usa | Entender **por que** as camadas existem antes de usá-las | [6](trilha/06-camadas.md) |
 
 ## A trilha
 

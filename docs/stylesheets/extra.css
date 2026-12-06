@@ -151,3 +151,34 @@
 .ed-quiz__explicacao { display: none; margin: .7rem 0 0; font-size: .7rem; }
 .ed-quiz.ed-respondido .ed-quiz__explicacao { display: block; }
 .ed-quiz__refazer { margin-top: .5rem; font-size: .64rem; background: none !important; border: none !important; color: var(--md-typeset-a-color) !important; padding: 0 !important; }
+
+/* Ponto de partida de cada etapa: "Você já sabe" x "O que é novo aqui" */
+.md-typeset .ed-nivel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+  margin: 1rem 0 1.4rem;
+}
+.md-typeset .ed-nivel > div {
+  border-radius: .7rem;
+  padding: .7rem .9rem;
+  font-size: .7rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .ed-nivel > div > p:first-child { margin-top: 0; font-weight: 700; }
+.md-typeset .ed-nivel ul { margin: .3rem 0 0; }
+.md-typeset .ed-nivel li { margin-bottom: .2rem; }
+.md-typeset .ed-nivel__ja { border-left: 4px solid #1e8e3e !important; background: rgba(30,142,62,.07); }
+.md-typeset .ed-nivel__ja > p:first-child { color: #1e8e3e; }
+.md-typeset .ed-nivel__novo { border-left: 4px solid var(--ed-gold) !important; background: rgba(224,169,42,.09); }
+.md-typeset .ed-nivel__novo > p:first-child { color: var(--ed-gold-dark); }
+[data-md-color-scheme="slate"] .md-typeset .ed-nivel__ja > p:first-child { color: #4cc46e; }
+[data-md-color-scheme="slate"] .md-typeset .ed-nivel__novo > p:first-child { color: var(--ed-gold); }
+@media (max-width: 44.9375em) {
+  .md-typeset .ed-nivel { grid-template-columns: 1fr; }
+}
+
+/* Grade de cards em 3 colunas (6 cards ficam em 3 x 2) */
+@media (min-width: 60em) {
+  .md-typeset .grid.ed-3col { grid-template-columns: repeat(3, 1fr); }
+}

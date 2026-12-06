@@ -5,6 +5,24 @@
 
     <span class="ed-badge">Esforço: Grande</span> <span class="ed-badge">Antes: Etapas 1 e 4</span>
 
+<div class="ed-nivel" markdown>
+<div class="ed-nivel__ja" markdown>
+:material-check-circle: Você já sabe
+
+- Criar tabelas com chave primária, `unique` e `nullable`.
+- Ligar tabelas com chave estrangeira, inclusive com `ondelete="SET NULL"`.
+- Mapear tudo isso em classes do SQLAlchemy.
+</div>
+<div class="ed-nivel__novo" markdown>
+:material-star-four-points: O que é novo aqui
+
+- Modelar o que a escola **realmente** tem (aula toda segunda, não uma data).
+- **Normalização**: uma informação por coluna, listas viram tabelas.
+- Deixar o banco garantir regras com `UNIQUE` e `CHECK`.
+- Mudar o banco sem perder dados, com migrações.
+</div>
+</div>
+
 ## :material-youtube: Assista
 
 Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as abas para trocar de vídeo.
@@ -27,6 +45,12 @@ Aulas do Gustavo Guanabara (Curso em Vídeo) para acompanhar esta etapa. Use as 
 Esta etapa traduz para o banco as decisões da [etapa 1](01-requisitos.md). Se a mensalidade, o plano e o vínculo professor-aluno ainda não estão resolvidos no documento, resolva lá primeiro.
 
 O banco é a parte mais difícil de mudar depois. Um modelo que representa bem o domínio deixa o código simples; um modelo torto obriga o código a fazer malabarismo.
+
+A parte técnica você já domina: as chaves estrangeiras do [`AgendamentoModel`](https://github.com/ls2075662-bit/Edmusys/blob/16a38db/EdMusys/app/models/db_models.py#L58-L71) estão certas. O desafio desta etapa é de **modelagem**: decidir o que cada tabela e cada coluna representam.
+
+??? question "Explique antes de mudar"
+    1. Por que a constante `DATAS_REFERENCIA` existe? Que problema ela tentou resolver, e qual problema ela criou?
+    2. Com `dias_disponiveis = "Segunda, Quinta"`, como você escreveria um SQL para listar os professores livres na quinta? O que torna isso difícil?
 
 ## 5.1 Aula semanal não é uma data
 
@@ -51,7 +75,7 @@ Hoje, `"Segunda"` vira `2026-11-09` para caber numa coluna `DATE` ([`agendamento
         horario = Column(Time, nullable=False)
     ```
 
-    1. Uma data inventada só para caber na coluna `DATE`.
+    1. Uma data inventada só para caber na coluna `DATE`. O teste da [etapa 4](04-testes.md#um-teste-que-conta-a-verdade) já mostrou o efeito: toda aula de segunda fica presa em 9 de novembro de 2026.
 
 === ":material-check-circle: Depois"
 
@@ -98,7 +122,34 @@ def agendar(self, dados: AulaCreate) -> AulaRecorrenteModel:
 
 ## 5.3 Listas dentro de texto
 
-`dias_disponiveis = "Segunda, Quinta"` não permite perguntar ao banco quem está livre em um horário. Crie uma tabela de disponibilidade com uma linha por dia e horário.
+`dias_disponiveis = "Segunda, Quinta"` guarda uma **lista dentro de um texto**. Para o banco, isso é uma frase qualquer: ele não sabe que ali existem dois dias. Por isso não dá para perguntar quem está livre num horário, e o código precisa de `split(",")` e `", ".join(...)` para ir e voltar.
+
+A **primeira forma normal** (1FN) diz: cada coluna guarda **um** valor. Lista vira tabela, com uma linha por item.
+
+=== ":material-close-circle: Antes"
+
+    | id_professor | nome | dias_disponiveis | horarios_disponiveis |
+    |---|---|---|---|
+    | 1 | Márcio | Segunda, Sexta | 18:00, 19:00 |
+
+    Qual horário vale para qual dia? Não dá para saber.
+
+=== ":material-check-circle: Depois"
+
+    | id_professor | dia_semana | horario |
+    |---|---|---|
+    | 1 | 0 (segunda) | 18:00 |
+    | 1 | 0 (segunda) | 19:00 |
+    | 1 | 4 (sexta) | 18:00 |
+
+    Uma linha por dia e horário. Agora o banco responde:
+
+    ```sql
+    SELECT p.nome
+    FROM professor p
+    JOIN disponibilidade d ON d.id_professor = p.id_professor
+    WHERE d.dia_semana = 3 AND d.horario = '18:00';
+    ```
 
 ## 5.4 Pagamentos e planos
 
@@ -199,6 +250,7 @@ Marque cada item quando terminar. O progresso fica salvo neste navegador.
 - [ ] Diagrama do novo modelo discutido e aprovado antes de codar
 - [ ] Alembic configurado e `create_all` removido do startup
 - [ ] Aula recorrente com `dia_semana`, sem datas fictícias
+- [ ] Disponibilidade em tabela própria, uma linha por dia e horário
 - [ ] Constraints de conflito no banco + mensagem clara na API
 - [ ] Pagamentos salvos no banco
 - [ ] Testes para conflito de horário
